@@ -16,7 +16,7 @@
       >
         <template v-for="field in dictFields" #[field]="{ row }">
           <dict-tag
-            :options="tableDictOptions[field]"
+            :options="tagOptions(field, row)"
             :value="Number(row[field])"
           />
         </template>
@@ -124,6 +124,20 @@ const tableDictOptions = computed(() => Object.fromEntries(
     dictRefs[key]?.value || []
   ])
 ))
+
+// 状态列保留 dict-tag 的样式与颜色，显示文案优先用接口返回的 *Label
+function tagOptions(field, row) {
+  const options = tableDictOptions.value[field] || []
+  const label = row[field + 'Label']
+  if (!label) return options
+  const matched = options.some((item) => String(item.value) === String(row[field]))
+  if (!matched) {
+    return [...options, { value: row[field], label, elTagType: 'info', elTagClass: '' }]
+  }
+  return options.map((item) =>
+    String(item.value) === String(row[field]) ? { ...item, label } : item
+  )
+}
 
 const headerButtons = computed(() => {
   if (!auth.hasPermi(`${permsPrefix.value}:export`)) return []
@@ -253,7 +267,7 @@ function handleApprovalExport() {
 
 function handlePay(row) {
   proxy.$modal.confirm('确认该借支已打款？').then(async () => {
-    await api.value.pay(row.id, userStore.nickName)
+    await api.value.pay(row.id)
     proxy.$modal.msgSuccess('操作成功')
     refresh()
   }).catch(() => {})

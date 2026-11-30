@@ -8,6 +8,15 @@ export function getPageList(query) {
     params: query
   })
 }
+// 校验网站名称是否重复
+export function checkWebsiteName(query) {
+  return request({
+    url: '/websiteaccount/check_name',
+    method: 'get',
+    params: query
+  })
+}
+
 // 招投标网址详情
 export function getDetail(id) {
   return request({

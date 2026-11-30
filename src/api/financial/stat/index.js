@@ -7,25 +7,19 @@ const USE_MOCK = import.meta.env.DEV && import.meta.env.VITE_STAT_MOCK !== 'fals
 
 const resolve = (mockFn, config) => (USE_MOCK ? mockFn() : request(config))
 
+// 借支记录列表已接入真实接口，不再走本地 mock
 export function getLoanRecordPage(query) {
-  return resolve(
-    () => mock.getPage('loan', query),
-    { url: '/finance/stat/loan/list', method: 'get', params: query }
-  )
+  return request({ url: '/finance/loan/manage/list', method: 'get', params: query })
 }
 
+// 借支记录汇总已接入真实接口，不再走本地 mock
 export function getLoanRecordSummary(query) {
-  return resolve(
-    () => mock.getSummary('loan', query),
-    { url: '/finance/stat/loan/summary', method: 'get', params: query }
-  )
+  return request({ url: '/finance/loan/manage/summary', method: 'get', params: query })
 }
 
+// 借支记录详情已接入真实接口，不再走本地 mock
 export function getLoanRecordDetail(id) {
-  return resolve(
-    () => mock.getDetail('loan', id),
-    { url: `/finance/stat/loan/detail/${id}`, method: 'get' }
-  )
+  return request({ url: `/finance/loan/manage/detail/${id}`, method: 'get' })
 }
 
 export function exportLoanRecord(query) {
@@ -35,18 +29,14 @@ export function exportLoanRecord(query) {
   )
 }
 
-export function markLoanPaid(id, payName) {
-  return resolve(
-    () => mock.updateLoan('pay', id, payName),
-    { url: '/finance/stat/loan/pay', method: 'put', data: { id, payName } }
-  )
+// 已打款已接入真实接口，不再走本地 mock
+export function markLoanPaid(id) {
+  return request({ url: `/finance/loan/manage/mark-paid/${id}`, method: 'put' })
 }
 
+// 已归还已接入真实接口，不再走本地 mock
 export function markLoanReturned(id) {
-  return resolve(
-    () => mock.updateLoan('back', id),
-    { url: '/finance/stat/loan/back', method: 'put', data: { id } }
-  )
+  return request({ url: `/finance/loan/manage/mark-returned/${id}`, method: 'put' })
 }
 
 export function getExpenseRecordPage(query) {

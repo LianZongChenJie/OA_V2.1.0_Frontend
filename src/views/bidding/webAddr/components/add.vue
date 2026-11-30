@@ -34,6 +34,7 @@
           v-model="form.username"
           placeholder="请输入用户名"
           :disabled="isView"
+          autocomplete="off"
         />
       </el-form-item>
 
@@ -43,6 +44,7 @@
           placeholder="请输入密码"
           :disabled="isView"
           show-password
+          autocomplete="new-password"
         />
       </el-form-item>
 
@@ -91,7 +93,7 @@
 
 <script setup name="AddWebAddr">
 import { ref, reactive, computed, getCurrentInstance } from "vue";
-import { addWebsiteAccount, updateWebsiteAccount } from "@/api/bidding/webAddr";
+import { addWebsiteAccount, updateWebsiteAccount, checkWebsiteName } from "@/api/bidding/webAddr";
 
 const { proxy } = getCurrentInstance();
 const { have_uk } = proxy.useDict("have_uk");
@@ -116,8 +118,32 @@ const dialogTitle = computed(() => {
   return isEdit.value ? "编辑网址信息" : "新增网址信息";
 });
 
+async function validateWebsiteName(rule, value, callback) {
+  if (!value || !value.trim()) {
+    callback(new Error("请输入网站名称"));
+    return;
+  }
+
+  try {
+    const res = await checkWebsiteName({
+      websiteName: value.trim(),
+      id: isEdit.value ? form.id : undefined
+    });
+    if (res.data) {
+      callback(new Error("网站名称已存在，不允许重复添加"));
+    } else {
+      callback();
+    }
+  } catch (error) {
+    callback(new Error("校验网站名称失败，请稍后重试"));
+  }
+}
+
 const rules = {
-  websiteName: [{ required: true, message: "请输入网站名称", trigger: "blur" }],
+  websiteName: [
+    { required: true, message: "请输入网站名称", trigger: "blur" },
+    { validator: validateWebsiteName, trigger: "blur" }
+  ],
   websiteUrl: [{ required: true, message: "请输入网址", trigger: "blur" }],
   username: [{ required: true, message: "请输入用户名", trigger: "blur" }],
   password: [{ required: true, message: "请输入密码", trigger: "blur" }],
@@ -181,7 +207,11 @@ function fillForm(data) {
 function handleSubmit() {
   formRef.value.validate((valid) => {
     if (valid) {
-      const submitData = { ...form };
+      const submitData = {
+        ...form,
+        websiteName: form.websiteName.trim(),
+        username: form.username?.trim() || "",
+      };
 
       const apiMethod = isEdit.value ? updateWebsiteAccount : addWebsiteAccount;
       const successMsg = isEdit.value ? "编辑成功" : "新增成功";

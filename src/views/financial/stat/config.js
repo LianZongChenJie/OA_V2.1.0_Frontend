@@ -31,7 +31,7 @@ export const statConfig = {
       { fieldName: 'planTime', label: '计划归还日期', width: 220, minWidth: 200 },
       { fieldName: 'adminName', label: '借支员工', width: 110, searchable: userSearch('借支员工', 4) },
       { fieldName: 'deptName', label: '借支部门', width: 110 },
-      { fieldName: 'title', label: '借支理由', minWidth: 180 },
+      { fieldName: 'content', label: '借支理由', minWidth: 180 },
       { fieldName: 'payName', label: '打款人', width: 100 },
       { fieldName: 'payTime', label: '打款确认时间', width: 170, format: dateTime },
       { fieldName: 'createTime', label: '申请时间', width: 170, format: dateTime }
@@ -62,7 +62,7 @@ export const statConfig = {
       { label: '归还时间', fieldName: 'backTime' }
     ],
     summaryFields: [
-      { label: '记录数', fieldName: 'recordCount', type: 'count' },
+      { label: '记录数', fieldName: 'totalCount', type: 'count' },
       { label: '借支总额(元)', fieldName: 'totalCost', type: 'money' },
       { label: '已冲抵金额(元)', fieldName: 'totalBalanceCost', type: 'money' }
     ]
