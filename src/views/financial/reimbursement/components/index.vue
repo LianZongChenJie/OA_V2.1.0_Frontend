@@ -5,7 +5,6 @@
       :columns="columns"
       :operation-column="operationColumn"
       :toolbar-buttons="headerButs"
-      :params="{ tab: type }"
       row-key="id"
       ref="tableList"
     >

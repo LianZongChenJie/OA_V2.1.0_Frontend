@@ -167,7 +167,7 @@ export const getHeaderButs = (onAdd) => [
 export const getOperationColumn = (onEdit, onView, onDelete, onBack, onPay, currentUserId) => {
   return {
     label: '操作',
-    width: 170,
+    width: 190,
     fixed: 'right',
     show: true,
     actions: [
@@ -201,7 +201,7 @@ export const getOperationColumn = (onEdit, onView, onDelete, onBack, onPay, curr
         icon: 'delete',
       },
       {
-        label: '打款',
+        label: '已打款',
         type: 'warning',
         size: 'small',
         isShow: (row) => auth.hasPermi('finance:loan:pay') && Number(row.checkStatus) === 2 && Number(row.payStatus) === 0,
@@ -211,7 +211,7 @@ export const getOperationColumn = (onEdit, onView, onDelete, onBack, onPay, curr
         icon: 'money',
       },
       {
-        label: '还款',
+        label: '已还款',
         type: 'success',
         size: 'small',
         isShow: (row) => auth.hasPermi('finance:loan:back') && Number(row.checkStatus) === 2 && Number(row.payStatus) === 1 && Number(row.backStatus) === 0,

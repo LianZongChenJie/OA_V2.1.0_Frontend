@@ -56,7 +56,7 @@ const addDialogRef = ref(null);
 
 // 表格参数，包含 invoiceId（如果存在）
 const tableParams = computed(() => {
-  const params = { tab: props.type };
+  const params = {};
   if (props.invoiceId) {
     params.id = props.invoiceId;
   }

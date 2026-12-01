@@ -67,7 +67,7 @@ const paymentListData = ref([]); // 付款列表数据
 
 // 表格参数，包含 invoiceId（如果存在）
 const tableParams = computed(() => {
-  const params = { tab: props.type };
+  const params = {};
   if (props.invoiceId) {
     params.ticketId = props.invoiceId;
   }
@@ -115,7 +115,6 @@ async function fetchPaymentList() {
 
   try {
     const res = await getPageList({
-      tab: props.type,
       ticketId: props.invoiceId,
       pageNum: 1,
       pageSize: 1000, // 获取所有数据

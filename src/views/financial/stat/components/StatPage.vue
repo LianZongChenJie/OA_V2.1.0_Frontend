@@ -70,7 +70,8 @@ const apiMap = {
     page: statApi.getExpenseRecordPage,
     summary: statApi.getExpenseRecordSummary,
     detail: statApi.getExpenseRecordDetail,
-    export: statApi.exportExpenseRecord
+    export: statApi.exportExpenseRecord,
+    pay: statApi.markExpensePaid
   },
   invoice: {
     page: statApi.getInvoiceRecordPage,
@@ -189,9 +190,25 @@ const operationColumn = computed(() => {
     )
   }
 
+  if (props.moduleKey === 'expense') {
+    actions.push({
+      label: '已打款',
+      type: 'warning',
+      icon: 'money',
+      isShow: (row) =>
+        auth.hasPermi('finance:expense:pay') &&
+        Number(row.checkStatus) === 2 &&
+        Number(row.payStatus) === 0,
+      onClick: handlePay
+    })
+  }
+
+  const widthMap = { loan: 180, expense: 180 }
+  const width = widthMap[props.moduleKey] || 80
+
   return {
     label: '操作',
-    width: props.moduleKey === 'loan' ? 180 : 80,
+    width,
     fixed: 'right',
     show: true,
     actions
@@ -266,7 +283,7 @@ function handleApprovalExport() {
 }
 
 function handlePay(row) {
-  proxy.$modal.confirm('确认该借支已打款？').then(async () => {
+  proxy.$modal.confirm('确认已打款？').then(async () => {
     await api.value.pay(row.id)
     proxy.$modal.msgSuccess('操作成功')
     refresh()

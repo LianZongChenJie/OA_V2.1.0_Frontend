@@ -72,6 +72,8 @@ export const statConfig = {
     columns: [
       { fieldName: 'id', label: 'ID号', width: 90, align: 'center' },
       { fieldName: 'cost', label: '报销总金额(元)', width: 140, align: 'right', format: money },
+      { fieldName: 'payStatus', label: '打款状态', width: 100, align: 'center', searchable: { type: 'select', dictKey: 'cash_pay_status', fieldName: 'payStatus', placeholder: '请选择打款状态', label: '打款状态', order: 4 } },
+      { fieldName: 'balanceCost', label: '借支冲抵金额(元)', width: 150, minWidth: 110, align: 'right', format: money },
       { fieldName: 'checkStatus', label: '审批状态', width: 100, align: 'center', searchable: { type: 'select', dictKey: 'check_status', fieldName: 'checkStatus', placeholder: '请选择审批状态', label: '审批状态', order: 1 } },
       { fieldName: 'adminName', label: '报销员工', width: 110, searchable: userSearch('报销员工', 2) },
       { fieldName: 'deptName', label: '报销部门', width: 110 },
@@ -79,7 +81,6 @@ export const statConfig = {
       { fieldName: 'expenseTime', label: '原始单据日期', width: 130, format: dateOnly },
       { fieldName: 'incomeMonth', label: '入账月份', width: 110 },
       { fieldName: 'createTime', label: '录入时间', width: 170, format: dateTime },
-      { fieldName: 'payStatus', label: '打款状态', width: 100, align: 'center', searchable: { type: 'select', dictKey: 'cash_pay_status', fieldName: 'payStatus', placeholder: '请选择打款状态', label: '打款状态', order: 4 } },
       { fieldName: 'payName', label: '打款人', width: 100 },
       { fieldName: 'payTime', label: '打款时间', width: 160, format: dateOnly }
     ],
@@ -87,6 +88,7 @@ export const statConfig = {
     detailFields: [
       { label: '编号', fieldName: 'id' },
       { label: '报销总金额(元)', fieldName: 'cost', format: money },
+      { label: '借支冲抵金额(元)', fieldName: 'balanceCost', format: money },
       { label: '报销凭证编号', fieldName: 'code' },
       { label: '报销员工', fieldName: 'adminName' },
       { label: '报销部门', fieldName: 'deptName' },
@@ -215,11 +217,11 @@ export const statConfig = {
       { fieldName: 'id', label: 'ID号', width: 90, align: 'center' },
       { fieldName: 'amount', label: '付款金额(元)', width: 130, align: 'right', format: money },
       { fieldName: 'payTime', label: '付款时间', width: 130, format: dateOnly },
-      { fieldName: 'ticketCode', label: '发票编码', width: 130 },
+      { fieldName: 'code', label: '发票编码', width: 130 },
       { fieldName: 'invoiceTitle', label: '发票抬头', minWidth: 200, searchable: { type: 'input', fieldName: 'invoiceTitle', placeholder: '请输入发票抬头', label: '发票抬头', order: 1 } },
       { fieldName: 'adminName', label: '申请人', width: 110 },
       { fieldName: 'deptName', label: '申请部门', width: 110 },
-      { fieldName: 'createTime', label: '发票申请时间', width: 170, format: dateTime },
+      { fieldName: 'applyTime', label: '发票申请时间', width: 170, format: dateTime },
       { fieldName: 'remarks', label: '备注信息', minWidth: 180 }
     ],
     dictMap: {},
@@ -227,11 +229,11 @@ export const statConfig = {
       { label: '编号', fieldName: 'id' },
       { label: '付款金额(元)', fieldName: 'amount', format: money },
       { label: '付款时间', fieldName: 'payTime' },
-      { label: '发票编码', fieldName: 'ticketCode' },
+      { label: '发票编码', fieldName: 'code' },
       { label: '发票抬头', fieldName: 'invoiceTitle', span: 2 },
       { label: '申请人', fieldName: 'adminName' },
       { label: '申请部门', fieldName: 'deptName' },
-      { label: '发票申请时间', fieldName: 'createTime' },
+      { label: '发票申请时间', fieldName: 'applyTime' },
       { label: '备注信息', fieldName: 'remarks', span: 2 }
     ],
     summaryFields: [
