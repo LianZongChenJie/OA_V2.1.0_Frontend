@@ -122,6 +122,7 @@ const props = defineProps({
   flowTitle: { type: String, default: "" },
   flowId: { type: [String, Number], default: "" },
   actionId: { type: [String, Number], default: "" },
+  autoSelectSingle: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(["update:modelValue", "flowChange"]);
@@ -222,6 +223,10 @@ function getApprovalFlowOptions() {
   params.isAble = 1;
   getApprovalFlowList(params).then((res) => {
     approvalFlowOptions.value = res.rows || [];
+    if (props.autoSelectSingle && approvalFlowOptions.value.length > 0 && !flowId.value) {
+      setFlowId(approvalFlowOptions.value[0].id);
+      return;
+    }
     if (flowId.value) handleFlowChange(flowId.value);
   });
 }

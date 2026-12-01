@@ -19,13 +19,13 @@
       <el-row :gutter="20">
         <el-col :span="24">
           <el-form-item label="登录账号" prop="username" required>
-            <el-input v-model="form.username" placeholder="请输入登录账号" style="width: 100%" />
+            <el-input v-model="form.username" placeholder="请输入登录账号" style="width: 100%" autocomplete="off" name="entry-login-account" />
           </el-form-item>
         </el-col>
 
         <el-col :span="24">
           <el-form-item label="登录密码" prop="password" required>
-            <el-input v-model="form.password" placeholder="请输入密码" show-password style="width: 100%" />
+            <el-input v-model="form.password" placeholder="请输入密码" show-password style="width: 100%" autocomplete="new-password" name="entry-new-password" />
           </el-form-item>
         </el-col>
 
@@ -262,6 +262,10 @@ async function open(row) {
   
   // 打开弹窗
   visible.value = true
+  // 浏览器可能在弹窗渲染后才完成自动填充，渲染完成后再清空一次
+  await nextTick()
+  form.username = ''
+  form.password = ''
 }
 
 // 关闭重置

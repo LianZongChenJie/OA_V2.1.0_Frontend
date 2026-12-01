@@ -1,7 +1,7 @@
 <template>
   <div class="approval-buttons">
     <el-button
-      v-if="canSubmitApproval"
+      v-if="canSubmitApproval && showSubmitApproval"
       type="primary"
       @click="handleSubmitApproval"
     >
@@ -31,6 +31,7 @@ import useUserStore from "@/store/modules/user";
 const props = defineProps({
   currentData: { type: Object, default: null },
   approvalFlowRef: { type: Object, default: null },
+  showSubmitApproval: { type: Boolean, default: true },
 });
 
 const emit = defineEmits(["success", "closeDialog"]);

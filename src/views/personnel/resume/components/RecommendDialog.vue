@@ -2,7 +2,7 @@
   <el-dialog
     v-model="visible"
     title="推荐简历"
-    width="50%"
+    width="60%"
     append-to-body
     class="car-dialog"
     @close="handleClose"
@@ -311,5 +311,6 @@ defineExpose({ open, close: handleClose });
 }
 .car-dialog .el-dialog__body {
   overflow-y: auto;
+  overflow-x: hidden;
 }
 </style>

@@ -171,8 +171,8 @@ export const getHeaderButs = (onAdd, onDownloadTemplate) => [
   }
 ];
 
-// 推荐简历按钮显示条件（status 在 [0, 3, 5] 时显示）
-const showRecommendBtn = (row) => [0, 3, 5].includes(Number(row.status));
+// 推荐简历按钮显示条件：初始 / 未通过（已释放为历史数据，不再允许推荐）
+const showRecommendBtn = (row) => ['0', '3'].includes(String(row.status));
 
 // 操作列生成函数
 export const getOperationColumn = (onEdit, onView, onDelete, onInterviewResult, onEntry, onRecommend, onRelease) => ({
@@ -185,6 +185,8 @@ export const getOperationColumn = (onEdit, onView, onDelete, onInterviewResult, 
       label: '简历编辑',
       type: 'success',
       size: 'small',
+      // 初始 / 已投递 / 已通过 / 未通过；已入职、已释放均不可编辑
+      isShow: row => ['0', '1', '2', '3'].includes(String(row.status)),
       onClick: row => onEdit?.(row),
       icon: 'edit'
     },
@@ -203,14 +205,14 @@ export const getOperationColumn = (onEdit, onView, onDelete, onInterviewResult, 
       onClick: row => onRecommend?.(row),
       icon: 'recommend'
     },
-    {
-      label: '删除简历',
-      type: 'info',
-      size: 'small',
-      isShow: row => showRecommendBtn(row),
-      onClick: row => onDelete?.(row),
-      icon: 'delete'
-    },
+    // {
+    //   label: '删除简历',
+    //   type: 'info',
+    //   size: 'small',
+    //   isShow: row => showRecommendBtn(row),
+    //   onClick: row => onDelete?.(row),
+    //   icon: 'delete'
+    // },
     {
       label: '面试结果',
       type: 'warning',
@@ -232,7 +234,8 @@ export const getOperationColumn = (onEdit, onView, onDelete, onInterviewResult, 
       label: '释放简历',
       type: 'warning',
       size: 'small',
-      isShow: row => [1, 2, 4].includes(Number(row.status)),
+      // 已投递 / 已通过 / 未通过；移除「已入职」
+      isShow: row => ['1', '2', '3'].includes(String(row.status)),
       onClick: row => onRelease?.(row),
       icon: 'component'
     },

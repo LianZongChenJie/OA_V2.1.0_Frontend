@@ -35,12 +35,25 @@
         </el-col>
         <el-col :span="12">
           <el-form-item label="客户名称" prop="customerName">
-            <el-input
+            <el-select
               v-model="form.customerName"
-              placeholder="请输入客户名称"
-              maxlength="255"
+              placeholder="请选择客户名称"
+              style="width: 100%"
+              filterable
+              remote
+              reserve-keyword
+              clearable
               :disabled="isEdit || isView"
-            />
+              :remote-method="handleCustomerSearch"
+              :loading="customerLoading"
+            >
+              <el-option
+                v-for="item in customerOptions"
+                :key="item.id"
+                :label="item.name"
+                :value="item.name"
+              />
+            </el-select>
           </el-form-item>
         </el-col>
         <el-col :span="12">
@@ -153,6 +166,7 @@
 import { reactive, ref, getCurrentInstance } from 'vue'
 import dayjs from 'dayjs'
 import { add, edit } from '@/api/service/customerSettlement/index.js'
+import { getPageList as getCustomerList } from '@/api/customer/list/index.js'
 
 const { proxy } = getCurrentInstance()
 const emit = defineEmits(['success'])
@@ -163,6 +177,10 @@ const isEdit = ref(false)
 const isView = ref(false)
 const title = ref('新增服务客户结算')
 const formRef = ref(null)
+
+// 客户名称下拉选项
+const customerOptions = ref([])
+const customerLoading = ref(false)
 
 const defaultForm = () => ({
   id: undefined,
@@ -188,8 +206,21 @@ const form = reactive(defaultForm())
 const rules = {
   statYear: [{ required: true, message: '请选择年度', trigger: 'change' }],
   statMonth: [{ required: true, message: '请选择月份', trigger: 'change' }],
-  customerName: [{ required: true, message: '请输入客户名称', trigger: 'blur' }],
+  customerName: [{ required: true, message: '请选择客户名称', trigger: 'change' }],
   employeeName: [{ required: true, message: '请输入姓名', trigger: 'blur' }]
+}
+
+// 远程搜索客户
+async function handleCustomerSearch(keyword = '') {
+  customerLoading.value = true
+  try {
+    const res = await getCustomerList({ pageNum: 1, pageSize: 20, name: keyword })
+    customerOptions.value = res.rows || res.data || []
+  } catch (e) {
+    console.error('加载客户列表失败', e)
+  } finally {
+    customerLoading.value = false
+  }
 }
 
 function reset() {
@@ -230,6 +261,7 @@ function open() {
   isView.value = false
   title.value = '新增服务客户结算'
   visible.value = true
+  handleCustomerSearch()
 }
 
 function openEdit(row) {

@@ -17,6 +17,15 @@ export function add(data) {
     data
   })
 }
+
+// 新增/编辑请假并提交审批（单接口）
+export function addAndSubmit(data) {
+  return request({
+    url: '/home/leaves/addAndSubmit',
+    method: 'post',
+    data
+  })
+}
 // 请假详情
 export function getDetail(id) {
   return request({
