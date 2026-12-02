@@ -5,7 +5,7 @@
       :columns="columns"
       :operation-column="operationColumn"
       :toolbar-buttons="headerButs"
-      :params="{  isTicket: 1 }"
+      :params="{ isTicket: 1, tab: type }"
       row-key="id"
       ref="tableList"
     >

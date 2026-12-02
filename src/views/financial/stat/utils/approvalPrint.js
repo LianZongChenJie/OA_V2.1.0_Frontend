@@ -12,6 +12,11 @@ const money = (value) => {
 
 const now = () => new Date().toLocaleString('zh-CN', { hour12: false })
 
+const dateOnly = (value) => {
+  const matched = String(value || '').match(/(\d{4}-\d{2}-\d{2})/)
+  return matched ? matched[1] : value
+}
+
 const fileDate = (value) => {
   const matched = String(value || '').match(/(\d{4})-(\d{2})-(\d{2})/)
   if (matched) return `${matched[1]}${matched[2]}${matched[3]}`
@@ -93,7 +98,7 @@ export function printLoanApprovalSheet(data, exportUser) {
     <table>
       ${row('借支主题', data?.title, '借支企业主体', data?.companyName)}
       ${row('借支类型', data?.typesText || data?.types, '借支编号', data?.id)}
-      ${row('借支金额', money(data?.cost), '预计归还日期', data?.planTime)}
+      ${row('借支金额', money(data?.cost), '预计归还日期', dateOnly(data?.planTime))}
       ${fullRow('借支理由', data?.content)}
       ${sectionRow('审批信息')}
       ${row('申请人', applicantText(data), '申请时间', data?.createTime)}
