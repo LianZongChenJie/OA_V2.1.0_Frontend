@@ -19,21 +19,22 @@
           <component :is="g.icon" />
         </el-icon>
         <div class="tile-name">{{ g.name }}</div>
-        <div class="tile-count">{{ g.items.length }} 项</div>
       </div>
     </div>
 
     <el-dialog
       v-model="dialogVisible"
       :title="activeGroup ? activeGroup.name : ''"
-      width="360px"
+      width="400px"
+      align-center
       append-to-body
+      class="office-approve-dialog"
     >
-      <div class="entry-list">
+      <div class="entry-grid">
         <div
           v-for="item in activeGroup ? activeGroup.items : []"
           :key="item.path || item.name"
-          class="entry-item"
+          class="entry-card"
           @click="handleClick(item)"
         >
           <span class="entry-name">{{ item.name }}</span>
@@ -184,7 +185,7 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 10px 0 8px;
+  padding: 12px 0 10px;
   background: var(--el-fill-color-light);
   border-radius: 8px;
   cursor: pointer;
@@ -201,28 +202,27 @@ export default {
   color: var(--el-text-color-primary);
 }
 
-.tile-count {
-  margin-top: 2px;
-  font-size: 11px;
-  color: var(--el-text-color-secondary);
+.entry-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
 }
 
-.entry-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.entry-item {
+.entry-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 8px;
-  border-radius: 6px;
+  padding: 14px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 8px;
   cursor: pointer;
+  transition: all 0.2s;
 
   &:hover {
-    background: var(--el-fill-color-light);
+    border-color: var(--el-color-primary);
+    box-shadow: var(--el-box-shadow-light);
 
+    .entry-name,
     .entry-arrow {
       color: var(--el-color-primary);
     }
@@ -232,9 +232,25 @@ export default {
 .entry-name {
   font-size: 14px;
   color: var(--el-text-color-primary);
+  transition: color 0.2s;
 }
 
 .entry-arrow {
   color: var(--el-text-color-secondary);
+  transition: color 0.2s;
+}
+</style>
+
+<style lang="less">
+// 弹窗 append-to-body 挂在 body 下，scoped 样式够不到 overlay，需用非 scoped 精准选择器。
+// 只影响本弹窗，不改全局（全局 ruoyi.scss 的 margin-top: 6vh !important 对其他弹窗保持原样）。
+.el-overlay-dialog:has(> .office-approve-dialog) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.el-dialog.office-approve-dialog {
+  margin: auto !important;
 }
 </style>
