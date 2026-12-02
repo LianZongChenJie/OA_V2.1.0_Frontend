@@ -17,6 +17,15 @@ export function add(data) {
     data
   })
 }
+
+// 新增/编辑外出并提交审批（单接口）
+export function addAndSubmit(data) {
+  return request({
+    url: '/home/outs/addAndSubmit',
+    method: 'post',
+    data
+  })
+}
 // 外出申请详情
 export function getDetail(id) {
   return request({

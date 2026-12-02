@@ -32,6 +32,8 @@
         <div class="rightPanel">
           <SocialSecuritySettlement />
           <div style="height: 20px"></div>
+          <OfficeApprove />
+          <div style="height: 20px"></div>
           <NoticeList />
           <div style="height: 20px"></div>
           <NewsList />
@@ -49,6 +51,7 @@ import TodoList from "./components/TodoList.vue";
 import StatCount from "./components/StatCount.vue";
 import NoticeList from "./components/NoticeList.vue";
 import SocialSecuritySettlement from "./components/SocialSecuritySettlement.vue";
+import OfficeApprove from "./components/OfficeApprove.vue";
 import NewsList from "./components/NewsList.vue";
 import useSettingsStore from "@/store/modules/settings";
 import useUserStore from "@/store/modules/user";

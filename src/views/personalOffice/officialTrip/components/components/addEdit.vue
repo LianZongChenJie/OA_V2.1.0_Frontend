@@ -10,6 +10,12 @@
     <div>
       <FormData ref="formDataRef" :readonly="false" />
 
+      <!-- 审批流程选择：新增和编辑都显示，默认选中唯一出差流程 -->
+      <div class="form-section-title">审批流程信息</div>
+      <div class="approval-flow-wrapper">
+        <ApprovalFlow ref="approvalFlowRef" flow-title="出差" auto-select-single />
+      </div>
+
       <!-- 审批记录（当 checkStatus != 0 且存在 records 时显示） -->
       <template
         v-if="
@@ -25,7 +31,7 @@
 
     <template #footer>
       <div class="dialog-footer">
-        <el-button type="primary" @click="handleSubmit"> 确 定 </el-button>
+        <el-button type="primary" @click="handleSubmit">提交审批</el-button>
         <el-button @click="dialogVisible = false"> 取 消 </el-button>
       </div>
     </template>
@@ -34,14 +40,16 @@
 
 <script setup name="AddEditLeave">
 import { ref, computed, getCurrentInstance, nextTick } from "vue";
-import { add } from "@/api/personalOffice/officialTrip";
+import { addAndSubmit } from "@/api/personalOffice/officialTrip";
 import FormData from "./formData.vue";
+import ApprovalFlow from "@/components/ApprovalFlow/index.vue";
 import RecordSteps from "@/components/RecordSteps/index.vue";
 
 const { proxy } = getCurrentInstance();
 
 const dialogVisible = ref(false);
 const formDataRef = ref(null);
+const approvalFlowRef = ref(null);
 const isEdit = ref(false); // 是否为编辑模式
 const currentData = ref(null);
 
@@ -85,26 +93,34 @@ function openEdit(data) {
   });
 }
 
-/** 提交表单 */
+/** 提交表单：单接口完成保存 + 提交审批 */
 function handleSubmit() {
   formDataRef.value?.formRef.validate((valid) => {
-    if (valid) {
-      const formData = formDataRef.value?.getFormData();
+    if (!valid) return;
 
-      // 将数组转换为后端需要的格式
-      const submitData = {
-        ...formData,
-      };
-
-      const successMsg = isEdit.value ? "编辑成功" : "新增成功";
-
-      // 新增和编辑都调用 add 接口
-      add(submitData).then(() => {
-        proxy.$modal.msgSuccess(successMsg);
-        dialogVisible.value = false;
-        emit("success");
-      });
+    const formData = formDataRef.value.getFormData();
+    const flow = approvalFlowRef.value?.getSelectedFlow?.();
+    if (!flow?.id) {
+      proxy.$modal.msgWarning("未获取到出差审批流程，请联系管理员");
+      return;
     }
+
+    const submitData = {
+      ...formData,
+      flowId: flow.id,
+      checkCopyUids: (approvalFlowRef.value?.getCopyUids?.() || []).join(","),
+    };
+
+    proxy.$modal
+      .confirm("提交后如需修改，请先撤销出差；驳回后也可编辑重提。确认提交审批吗？")
+      .then(() => {
+        addAndSubmit(submitData).then(() => {
+          proxy.$modal.msgSuccess("提交审批成功");
+          dialogVisible.value = false;
+          emit("success");
+        });
+      })
+      .catch(() => {});
   });
 }
 
@@ -125,6 +141,9 @@ defineExpose({
   padding-left: 10px;
   border-left: 3px solid #409eff;
 }
+.approval-flow-wrapper {
+  overflow-x: hidden;
+}
 </style>
 
 <style>
@@ -138,5 +157,6 @@ defineExpose({
 .documents-dialog .el-dialog__body {
   max-height: calc(88vh - 120px);
   overflow-y: auto;
+  overflow-x: hidden;
 }
 </style>

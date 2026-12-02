@@ -19,6 +19,7 @@
             :disabled="readonly"
             style="width: 100%"
             value-format="YYYY-MM-DD HH:mm:ss"
+            @change="formRef?.validateField('endDate')"
           />
         </el-form-item>
       </el-col>
@@ -118,7 +119,19 @@ const form = reactive({
 // 验证规则
 const rules = {
   startDate: [{ required: true, message: "请选择开始时间", trigger: "change" }],
-  endDate: [{ required: true, message: "请选择结束时间", trigger: "change" }],
+  endDate: [
+    { required: true, message: "请选择结束时间", trigger: "change" },
+    {
+      validator: (_rule, value, callback) => {
+        if (!value || !form.startDate) return callback();
+        if (new Date(value) < new Date(form.startDate)) {
+          return callback(new Error("结束时间不能早于开始时间"));
+        }
+        callback();
+      },
+      trigger: "change",
+    },
+  ],
   duration: [{ required: true, message: "请输入加班小时数", trigger: "blur" }],
   adminId: [{ required: true, message: "请选择申请人", trigger: "change" }],
   did: [{ required: true, message: "请选择所属部门", trigger: "change" }],

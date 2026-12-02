@@ -25,6 +25,15 @@ export function edit(data) {
     data
   })
 }
+
+// 新增/编辑加班并提交审批（单接口）
+export function addAndSubmit(data) {
+  return request({
+    url: '/system/overtimes/addAndSubmit',
+    method: 'post',
+    data
+  })
+}
 // 加班申请详情
 export function getDetail(id) {
   return request({

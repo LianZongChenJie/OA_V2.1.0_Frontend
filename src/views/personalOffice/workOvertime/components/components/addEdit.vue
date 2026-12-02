@@ -10,6 +10,12 @@
     <div>
       <FormData ref="formDataRef" :readonly="false" />
 
+      <!-- 审批流程选择：新增和编辑都显示，默认选中唯一加班流程 -->
+      <div class="form-section-title">审批流程信息</div>
+      <div class="approval-flow-wrapper">
+        <ApprovalFlow ref="approvalFlowRef" flow-title="加班" auto-select-single />
+      </div>
+
       <!-- 审批记录（当 checkStatus != 0 且存在 records 时显示） -->
       <template
         v-if="
@@ -25,7 +31,7 @@
 
     <template #footer>
       <div class="dialog-footer">
-        <el-button type="primary" @click="handleSubmit"> 确 定 </el-button>
+        <el-button type="primary" @click="handleSubmit">提交审批</el-button>
         <el-button @click="dialogVisible = false"> 取 消 </el-button>
       </div>
     </template>
@@ -34,14 +40,16 @@
 
 <script setup name="AddEditLeave">
 import { ref, computed, getCurrentInstance, nextTick } from "vue";
-import { add,edit } from "@/api/personalOffice/workOvertime";
+import { addAndSubmit } from "@/api/personalOffice/workOvertime";
 import FormData from "./formData.vue";
+import ApprovalFlow from "@/components/ApprovalFlow/index.vue";
 import RecordSteps from "@/components/RecordSteps/index.vue";
 
 const { proxy } = getCurrentInstance();
 
 const dialogVisible = ref(false);
 const formDataRef = ref(null);
+const approvalFlowRef = ref(null);
 const isEdit = ref(false);
 
 // 根据模式动态显示标题
@@ -76,7 +84,7 @@ function openEdit(data) {
   });
 }
 
-/** 提交表单 */
+/** 提交表单：单接口完成保存 + 提交审批 */
 async function handleSubmit() {
   const { formRef, getFormData } = formDataRef.value ?? {};
   if (!formRef) return;
@@ -87,11 +95,27 @@ async function handleSubmit() {
     return;
   }
 
-  const successMsg = isEdit.value ? "编辑成功" : "新增成功";
-  const apiMethod = isEdit.value ? edit : add;
+  const flow = approvalFlowRef.value?.getSelectedFlow?.();
+  if (!flow?.id) {
+    proxy.$modal.msgWarning("未获取到加班审批流程，请联系管理员");
+    return;
+  }
+
+  const submitData = {
+    ...getFormData(),
+    flowId: flow.id,
+    checkCopyUids: (approvalFlowRef.value?.getCopyUids?.() || []).join(","),
+  };
+
   try {
-    await apiMethod(getFormData());
-    proxy.$modal.msgSuccess(successMsg);
+    await proxy.$modal.confirm("提交后如需修改，请先撤销加班；驳回后也可编辑重提。确认提交审批吗？");
+  } catch {
+    return;
+  }
+
+  try {
+    await addAndSubmit(submitData);
+    proxy.$modal.msgSuccess("提交审批成功");
     dialogVisible.value = false;
     emit("success");
   } catch {
@@ -116,6 +140,9 @@ defineExpose({
   padding-left: 10px;
   border-left: 3px solid #409eff;
 }
+.approval-flow-wrapper {
+  overflow-x: hidden;
+}
 </style>
 
 <style>
@@ -129,5 +156,6 @@ defineExpose({
 .documents-dialog .el-dialog__body {
   max-height: calc(88vh - 120px);
   overflow-y: auto;
+  overflow-x: hidden;
 }
 </style>
