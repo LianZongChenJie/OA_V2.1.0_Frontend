@@ -5,7 +5,7 @@
       :columns="columns"
       :operation-column="operationColumn"
       :toolbar-buttons="headerButs"
-      :params="{ invoiceType: 0, tab: 0 }"
+      :params="{ invoiceType: 0 }"
       row-key="id"
       ref="tableList"
     >
