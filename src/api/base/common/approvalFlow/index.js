@@ -9,6 +9,15 @@ export function getPageList(query) {
   })
 }
 
+// 获取可用审批流程下拉选项（仅需登录，无需菜单权限）
+export function getFlowOptions(query) {
+  return request({
+    url: '/basicdata/flow/options',
+    method: 'get',
+    params: query
+  })
+}
+
 // 获取审批流程详情
 export function getDetail(id) {
   return request({

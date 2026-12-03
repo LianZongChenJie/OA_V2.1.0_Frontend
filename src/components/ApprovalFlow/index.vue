@@ -110,7 +110,7 @@ import {
 } from "vue";
 import { listUser } from "@/api/system/user.js";
 import { listPost } from "@/api/system/post.js";
-import { getPageList as getApprovalFlowList } from "@/api/base/common/approvalFlow/index.js";
+import { getFlowOptions as getApprovalFlowList } from "@/api/base/common/approvalFlow/index.js";
 import { getFlowNodes } from "@/api/common/approval.js";
 
 const props = defineProps({
