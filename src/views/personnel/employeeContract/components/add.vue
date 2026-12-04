@@ -181,6 +181,16 @@
         </el-form-item>
       </template>
 
+      <el-form-item label="附件">
+        <UploadAttachmentList
+          v-model="form.attachments"
+          :disabled="isView"
+          :limit="50"
+          action="common/file/upload"
+          @downloadApi="downFiles"
+        />
+      </el-form-item>
+
       <el-form-item label="备注">
         <el-input
           v-model="form.remark"
@@ -215,6 +225,8 @@ import dayjs from "dayjs";
 import { listUser } from "@/api/system/user.js";
 import { getPageList } from '@/api/base/common/businessEntity/index.js';
 import { addDeptChange, updateDeptChange } from "@/api/personnel/employeeContract/index.js";
+import UploadAttachmentList from "@/components/UploadAttachmentList/index.vue";
+import { downloadFile } from "@/utils/download";
 
 const emit = defineEmits(["success"]);
 
@@ -251,7 +263,8 @@ const form = reactive({
   trialEndTime: "",
   trialSalary: "",
   workerSalary: "",
-  remark: ""
+  remark: "",
+  attachments: []
 });
 
 const dialogTitle = computed(() => {
@@ -454,9 +467,10 @@ function reset() {
     endTime: "", 
     trialMonths: 1, 
     trialEndTime: "",
-    trialSalary: "", 
-    workerSalary: "", 
-    remark: ""
+    trialSalary: "",
+    workerSalary: "",
+    remark: "",
+    attachments: []
   });
   isEdit.value = false;
   isView.value = false;
@@ -497,7 +511,8 @@ function openEdit(data) {
   form.trialSalary = data.trialSalary;
   form.workerSalary = data.workerSalary;
   form.remark = data.remark;
-  
+  form.attachments = data.attachments || [];
+
   isEdit.value = true;
   dialogVisible.value = true;
 }
@@ -520,7 +535,8 @@ function openView(data) {
   form.trialSalary = data.trialSalary;
   form.workerSalary = data.workerSalary;
   form.remark = data.remark;
-  
+  form.attachments = data.attachments || [];
+
   isView.value = true;
   dialogVisible.value = true;
 }
@@ -541,7 +557,8 @@ const buildSubmitData = () => {
     trialEndTime: form.trialEndTime || "",
     trialSalary: form.trialSalary || "",
     workerSalary: form.workerSalary || "",
-    remark: form.remark || ""
+    remark: form.remark || "",
+    fileIds: (form.attachments || []).filter(f => f.id).map(f => f.id).join(",")
   };
 };
 
@@ -570,6 +587,19 @@ async function handleSubmit() {
     ElMessage.error("操作失败，请重试");
   }
 }
+
+/** 附件下载 */
+const downFiles = (file) => {
+  if (!file.id) {
+    ElMessage.warning("文件ID不存在");
+    return;
+  }
+  const baseUrl = import.meta.env.VITE_APP_BASE_API || "";
+  const url = baseUrl + `/common/file/download/${file.id}`;
+  downloadFile(url, file.fileName || file.name || "下载文件").catch(() => {
+    ElMessage.error("下载失败");
+  });
+};
 
 defineExpose({ open, openEdit, openView });
 </script>

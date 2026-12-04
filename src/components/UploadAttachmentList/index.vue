@@ -121,13 +121,26 @@ const headers = ref({
 const fileList = ref([]);
 const uploadRef = ref(null);
 
+// 判断两个附件列表内容是否一致（按 id + 文件名）
+// 用于识别“组件自身 emit 后父组件 v-model 回写”的场景：跳过重建可保持 :file-list 引用不变，
+// 避免 el-upload 内部还在上传/展示的并发文件项被覆盖——
+// 多文件并发上传时，覆盖会导致后续响应的 on-success 因内部列表找不到 uid 被 el-upload 丢弃（页面只显示一个文件）
+function isSameAttachmentList(a, b) {
+  if (!Array.isArray(a) || a.length !== b.length) return false;
+  const key = (item) => `${item?.id ?? ""}|${item?.fileName || item?.name || ""}`;
+  return a.every((item, index) => key(item) === key(b[index]));
+}
+
 // 监听外部值变化
 watch(
   () => props.modelValue,
   (val) => {
     if (val && Array.isArray(val)) {
+      // 非空且与当前列表内容一致 → 是上传/删除后父组件的 v-model 回写，跳过重建；
+      // 空列表不跳过，确保重新打开弹窗时能清空 el-upload 内部残留
+      if (val.length > 0 && isSameAttachmentList(val, fileList.value)) return;
       fileList.value = val.map((item, index) => ({
-        sort: item.sort || index + 1, 
+        sort: item.sort || index + 1,
         name: item.fileName || item.name || "",
         ...item
       }));
