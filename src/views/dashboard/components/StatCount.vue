@@ -51,11 +51,18 @@ export default {
 <style scoped lang="less">
 .statContent {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
   white-space: nowrap;
+  scrollbar-width: thin;
+
+  &::-webkit-scrollbar {
+    height: 4px;
+  }
 }
 
 .statItem {
+  flex: 0 0 auto;
   padding: 0 32px;
   position: relative;
 

@@ -383,10 +383,13 @@ function removeFlow(index) {
 /** 审批人类型变更处理 */
 function handleApproverTypeChange(index) {
   const flow = form.flowList[index];
-  if (["3", "4"].includes(flow.check_role)) {
-    flow.check_uids = [];
-    flow.check_position_id = "";
-  }
+  // 类型切换后，旧类型绑定的字段必须全部清空，避免残留脏数据
+  flow.check_uids = [];
+  flow.check_position_id = "";
+  formRef.value?.clearValidate([
+    `flowList.${index}.check_uids`,
+    `flowList.${index}.check_position_id`,
+  ]);
 }
 
 /** 初始化数据 */
@@ -521,15 +524,22 @@ function handleSubmit() {
   formRef.value.validate((valid) => {
     if (valid) {
       const userStore = useUserStore();
-      // 转换 flowList 中的 check_uids 为逗号分隔字符串
-      const submitFlowList = form.flowList.map((flow) => ({
-        check_role: flow.check_role,
-        check_uids: Array.isArray(flow.check_uids)
-          ? flow.check_uids.join(",")
-          : flow.check_uids,
-        check_position_id: flow.check_position_id,
-        check_types: flow.check_types,
-      }));
+      // 转换 flowList，并按审批类型清理不属于当前类型的字段
+      const submitFlowList = form.flowList.map((flow) => {
+        const role = String(flow.check_role || "");
+        const isMemberRole = ["4", "5"].includes(role);
+        const isPositionRole = role === "3";
+        return {
+          check_role: flow.check_role,
+          check_uids: isMemberRole
+            ? Array.isArray(flow.check_uids)
+              ? flow.check_uids.join(",")
+              : flow.check_uids || ""
+            : "",
+          check_position_id: isPositionRole ? flow.check_position_id : "",
+          check_types: flow.check_types,
+        };
+      });
       // 将 copyUids 数组转换为以逗号分隔的字符串
       const submitData = {
         ...form,

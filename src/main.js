@@ -82,3 +82,7 @@ app.use(ElementPlus, {
 })
 
 app.mount('#app')
+
+// 启动账号水印：独立于组件生命周期，确保首次加载也能显示
+import { initWatermark } from '@/utils/watermark'
+initWatermark()

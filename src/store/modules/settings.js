@@ -2,7 +2,14 @@ import defaultSettings from '@/settings'
 import { useDark, useToggle } from '@vueuse/core'
 import { useDynamicTitle } from '@/utils/dynamicTitle'
 
-const isDark = useDark()
+// 禁用“跟随系统自动切换深/浅主题”：项目多数页面未做主题兼容，自动切换会导致样式错乱。
+// useDark() 默认 initialValue='auto' 且会把 'auto' 写入 localStorage，
+// 这里先清理存量标记，再将初始值固定为浅色（localStorage 有手动选择时仍以手动值为准）。
+if (localStorage.getItem('vueuse-color-scheme') === 'auto') {
+  localStorage.removeItem('vueuse-color-scheme')
+}
+
+const isDark = useDark({ initialValue: 'light' })
 const toggleDark = useToggle(isDark)
 
 const { sideTheme, showSettings, navType, tagsView, tagsIcon, fixedHeader, sidebarLogo, dynamicTitle, footerVisible, footerContent } = defaultSettings

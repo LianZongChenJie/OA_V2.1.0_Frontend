@@ -18,6 +18,15 @@ export function add(data) {
   })
 }
 
+// 新增/编辑采购合同并直接提交审批
+export function addAndSubmit(data) {
+  return request({
+    url: '/system/purchase/addAndSubmit',
+    method: 'post',
+    data: data
+  })
+}
+
 // 修改销售合同
 export function edit(data) {
   return request({

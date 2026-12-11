@@ -75,14 +75,23 @@
                     getFlowRoleLabel(flow.check_role)
                   }}</span>
                 </div>
-                <div v-if="flow.check_position_id" class="flow-info-row">
+                <div
+                  v-if="
+                    String(flow.check_role) === '3' && flow.check_position_id
+                  "
+                  class="flow-info-row"
+                >
                   <span class="info-label">岗位名称：</span>
                   <span class="info-value">{{
                     getPostName(flow.check_position_id)
                   }}</span>
                 </div>
                 <div
-                  v-if="flow.check_uids && flow.check_uids.length > 0"
+                  v-if="
+                    ['4', '5'].includes(String(flow.check_role)) &&
+                    flow.check_uids &&
+                    flow.check_uids.length > 0
+                  "
                   class="flow-info-row"
                 >
                   <span class="info-label">审批人：</span>

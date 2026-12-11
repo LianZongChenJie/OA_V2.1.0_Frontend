@@ -17,7 +17,7 @@
             {{ currentUser.name }}
             ，祝你开心每一天！
           </div>
-          <div>{{ currentUser.group }}</div>
+          <div class="contentGroup">{{ currentUser.group }}</div>
         </div>
         <div class="extraContent">
           <StatCount />
@@ -90,7 +90,7 @@ const greeting = computed(() => {
   padding: 12px;
   box-shadow: var(--el-box-shadow-light);
   .avatar {
-    flex: 0 1 72px;
+    flex: 0 0 72px;
     & > span {
       display: block;
       width: 72px;
@@ -102,6 +102,7 @@ const greeting = computed(() => {
     position: relative;
     top: 4px;
     flex: 1 1 auto;
+    min-width: 0;
     margin-left: 24px;
     color: var(--el-text-color-secondary);
     line-height: 22px;
@@ -111,6 +112,14 @@ const greeting = computed(() => {
       font-weight: 500;
       font-size: 20px;
       line-height: 28px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .contentGroup {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
   }
 }
@@ -118,6 +127,7 @@ const greeting = computed(() => {
 .extraContent {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
   white-space: nowrap;
 }
 

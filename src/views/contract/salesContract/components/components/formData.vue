@@ -519,6 +519,18 @@ function resetForm() {
   formRef.value?.clearValidate();
 }
 
+/** 时间字段转 YYYY-MM-DD：优先用后端格式化字符串，兜底把秒级时间戳转换 */
+function toDateStr(value) {
+  if (value === undefined || value === null || value === "") return "";
+  if (typeof value === "string") return value.slice(0, 10);
+  const num = Number(value);
+  if (!Number.isFinite(num) || num <= 0) return "";
+  const d = new Date(num * 1000);
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${month}-${day}`;
+}
+
 /** 填充表单数据 */
 function setFormData(data) {
   form.id = data.id;
@@ -538,10 +550,10 @@ function setFormData(data) {
       : data.cataId !== undefined && data.cataId !== null && data.cataId !== ""
         ? Number(data.cataId)
         : "";
-  // 将开始时间和结束时间组合为数组
-  if (data.startTime || data.endTime) {
-    form.contractTime = [data.startTime || "", data.endTime || ""];
-  }
+  // 将开始时间和结束时间组合为数组（优先使用后端格式化字段，兼容旧数据的时间戳）
+  const startTimeStr = toDateStr(data.startTimeStr ?? data.startTime);
+  const endTimeStr = toDateStr(data.endTimeStr ?? data.endTime);
+  form.contractTime = startTimeStr || endTimeStr ? [startTimeStr, endTimeStr] : [];
   form.customerId = data.customerId || "";
   form.customer = data.customer || "";
   form.contactName = data.contactName || "";
@@ -552,7 +564,7 @@ function setFormData(data) {
   // 合同签订信息
   form.signUid = data.signUid || "";
   form.did = data.did || "";
-  form.signTime = data.signTime || "";
+  form.signTime = toDateStr(data.signTimeStr ?? data.signTime);
   form.preparedUid = data.preparedUid || "";
   form.keeperUid = data.keeperUid || "";
   form.shareIds = data.shareIds
