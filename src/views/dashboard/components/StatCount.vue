@@ -52,6 +52,8 @@ export default {
 .statContent {
   display: flex;
   flex-wrap: nowrap;
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
   white-space: nowrap;
   scrollbar-width: thin;
@@ -63,7 +65,7 @@ export default {
 
 .statItem {
   flex: 0 0 auto;
-  padding: 0 32px;
+  padding: 0 16px;
   position: relative;
 
   &::after {
@@ -87,7 +89,7 @@ export default {
 
 @media screen and (max-width: 992px) {
   .statItem {
-    padding: 0 16px;
+    padding: 0 10px;
     text-align: left;
 
     &::after {

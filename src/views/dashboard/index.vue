@@ -12,11 +12,7 @@
           <el-avatar size="large" :src="currentUser.avatar" />
         </div>
         <div class="content">
-          <div class="contentTitle">
-            {{ greeting }}，
-            {{ currentUser.name }}
-            ，祝你开心每一天！
-          </div>
+          <div class="contentTitle">{{ welcomeText }}</div>
           <div class="contentGroup">{{ currentUser.group }}</div>
         </div>
         <div class="extraContent">
@@ -82,12 +78,17 @@ const greeting = computed(() => {
   if (hour >= 14 && hour < 18) return "下午好";
   return "晚上好";
 });
+
+const welcomeText = computed(
+  () => `${greeting.value}，${currentUser.value.name}，祝你开心每一天！`
+);
 </script>
 
 <style scoped lang="less">
 .pageHeaderContent {
   display: flex;
-  padding: 12px;
+  align-items: center;
+  padding: 12px 16px;
   box-shadow: var(--el-box-shadow-light);
   .avatar {
     flex: 0 0 72px;
@@ -101,8 +102,8 @@ const greeting = computed(() => {
   .content {
     position: relative;
     top: 4px;
-    flex: 1 1 auto;
-    min-width: 0;
+    flex: 1 1 300px;
+    min-width: 300px;
     margin-left: 24px;
     color: var(--el-text-color-secondary);
     line-height: 22px;
@@ -112,9 +113,9 @@ const greeting = computed(() => {
       font-weight: 500;
       font-size: 20px;
       line-height: 28px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
     }
     .contentGroup {
       white-space: nowrap;
@@ -127,7 +128,9 @@ const greeting = computed(() => {
 .extraContent {
   display: flex;
   align-items: center;
-  flex-shrink: 0;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: 24px;
   white-space: nowrap;
 }
 
@@ -150,7 +153,9 @@ const greeting = computed(() => {
 @media screen and (max-width: 576px) {
   .pageHeaderContent {
     display: block;
+    padding: 12px;
     .content {
+      min-width: 0;
       margin-left: 0;
     }
   }
@@ -162,7 +167,9 @@ const greeting = computed(() => {
     }
   }
   .extraContent {
-    justify-content: center;
+    justify-content: flex-start;
+    width: 100%;
+    margin-left: 0;
     padding-top: 12px;
   }
 }

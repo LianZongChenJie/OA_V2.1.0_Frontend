@@ -7,9 +7,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build:prod": "vite build",
-    "build:docker": "vite build --mode docker",
-    "build:stage": "vite build --mode staging",
+    "build:prod": "NODE_OPTIONS=--max-old-space-size=8192 vite build",
+    "build:docker": "NODE_OPTIONS=--max-old-space-size=8192 vite build --mode docker",
+    "build:stage": "NODE_OPTIONS=--max-old-space-size=8192 vite build --mode staging",
     "preview": "vite preview"
   },
   "repository": {
