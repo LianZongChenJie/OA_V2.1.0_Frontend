@@ -3,6 +3,7 @@
     ref="formRef"
     :model="form"
     :rules="readonly ? {} : rules"
+    :validate-on-rule-change="false"
     label-width="110px"
   >
     <!-- 基本信息：参考简历新增弹窗保留核心项 -->
@@ -109,6 +110,7 @@
             type="year"
             :disabled="readonly"
             placeholder="请选择毕业年份"
+            format="YYYY年"
             value-format="YYYY年"
             style="width: 100%"
           />
@@ -263,6 +265,8 @@ function setFormData(data) {
     cityCascaderValue.value = idArray;
     nextTick(() => cascaderRef.value?.setPendingCityId?.(idArray));
   }
+  // 回显后清除校验残留，避免详情/审批弹窗打开瞬间出现必填项标红
+  nextTick(() => formRef.value?.clearValidate());
 }
 
 /** 获取表单数据 */

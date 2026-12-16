@@ -35,28 +35,10 @@ export function confirmEntry(data) {
   })
 }
 
-// 提交审批（入职模块专用）：后端文档接口 /api/flow/submitCheck
-// 公共封装 submitToFlow 走的是网关路径 /basicdata/check/submitCheck，
-// 入职模块按后端契约直接使用 /api/flow/submitCheck，避免影响其他审批模块
-export function submitCheck(data) {
-  return request({
-    url: '/api/flow/submitCheck',
-    method: 'post',
-    data: data
-  })
-}
-
-// 审批操作（入职模块专用）：后端文档接口 /api/flow/flowCheck
-// check: 1 通过 / 2 驳回 / 3 撤销，checkName 固定 entry_apply
-// 公共封装 flowCheck 走的是网关路径 /basicdata/check/flowCheck，
-// 入职模块按后端契约直接使用 /api/flow/flowCheck，避免影响其他审批模块
-export function flowCheck(data) {
-  return request({
-    url: '/api/flow/flowCheck',
-    method: 'post',
-    data: data
-  })
-}
+// 提交审批 / 审批操作统一走公共审批接口（@/api/common/approval）：
+//   submitToFlow -> POST /basicdata/check/submitCheck
+//   approval     -> PUT  /basicdata/check （checkStatus: 1通过 2驳回 3撤销，靠 flowId 定位业务表）
+// 与请假等其他模块保持一致，入职模块不再单独封装 /api/flow/* 路径。
 
 // 修改入职申请
 export function edit(data) {
@@ -70,15 +52,15 @@ export function edit(data) {
 // 删除入职申请
 export function del(ids) {
   return request({
-    url: '/personnel/onboarding/delete/' + ids,
+    url: '/personnel/entry/delete/' + ids,
     method: 'delete'
   })
 }
 
-// 导出入职申请
+// 导出入职申请（后端暂未实现该路由，接口就绪前会 404）
 export function exportData(query) {
   return request({
-    url: '/personnel/onboarding/export',
+    url: '/personnel/entry/export',
     method: 'get',
     params: query,
     responseType: 'blob'

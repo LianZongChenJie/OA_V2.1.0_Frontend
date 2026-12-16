@@ -37,12 +37,8 @@
 import { ref, getCurrentInstance } from "vue";
 import TableList from "@/components/tableList/index.vue";
 import useUserStore from "@/store/modules/user";
-import {
-  getPageList,
-  exportData,
-  del,
-  flowCheck,
-} from "@/api/personnel/onboarding";
+import { getPageList, exportData, del } from "@/api/personnel/onboarding";
+import { approval } from "@/api/common/approval";
 import { columns, getHeaderButs, getOperationColumn } from "./config/colums";
 import OnboardingDialog from "./components/add.vue";
 import EntryDialog from "./components/EntryDialog.vue";
@@ -81,15 +77,16 @@ function handleEntry(row) {
   entryDialogRef.value.open(row);
 }
 
-/** 撤回按钮操作：走 /api/flow/flowCheck，check=3 */
+/** 撤回按钮操作：走公共 approval（PUT /basicdata/check），checkStatus=3 */
 function handleRevoke(row) {
   proxy.$modal
     .confirm("确认撤回该入职申请吗？")
     .then(() =>
-      flowCheck({
+      approval({
         actionId: row.id,
-        checkName: "entry_apply",
-        check: 3,
+        flowId: row.checkFlowId,
+        checkNode: row.checkStepSort,
+        checkStatus: 3,
         content: "撤回申请",
       })
     )

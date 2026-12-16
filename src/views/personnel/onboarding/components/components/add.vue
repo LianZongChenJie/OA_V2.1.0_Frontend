@@ -10,36 +10,25 @@
     <div>
       <FormData ref="formDataRef" :readonly="readonly" />
 
-      <!-- 审批流程信息：仅详情/审批弹窗展示，新增弹窗不做审批流程 -->
+      <!-- 审批流程信息：仅待提交状态展示（详情中选流程提交审批）；其他阶段详情/审批不展示 -->
       <template v-if="!isAddMode && currentData">
-        <div class="form-section-title">审批流程信息</div>
-        <div class="approval-flow-wrapper">
-          <!-- 待提交状态：可选择流程并提交审批 -->
-          <ApprovalFlow
-            v-if="canSubmitCheck"
-            ref="approvalFlowRef"
-            flow-title="入职"
-            auto-select-single
-          />
-          <!-- 已进入/完成审批：只读 ApprovalFlow（财务/合同详情风格）。
-               必须传 model-value：组件内部 flowId 只从 modelValue 初始化、不响应 props.flowId，
-               不传则流程名称/抄送人/审批流程详情全空。不传 actionId，避免组件内
-               fetchFlowNodes 的无效请求（其 res.data?.length 判据对返回对象无效）。 -->
-          <ApprovalFlow
-            v-else
-            :model-value="flowModelValue"
-            :disabled="true"
-            flow-title="入职"
-          />
+        <template v-if="canSubmitCheck">
+          <div class="form-section-title">审批流程信息</div>
+          <div class="approval-flow-wrapper">
+            <ApprovalFlow
+              ref="approvalFlowRef"
+              flow-title="入职"
+              auto-select-single
+            />
+          </div>
+        </template>
+        <!-- 审批记录：审核中/已完成阶段展示，用于查看谁审批、走到哪一步 -->
+        <div v-if="approvalProgress" class="approval-progress">
+          {{ approvalProgress }}
         </div>
         <RecordSteps
-          v-if="
-            currentData &&
-            Number(currentData.checkStatus) !== 0 &&
-            currentData.records &&
-            currentData.records.length > 0
-          "
-          :records="currentData.records"
+          v-if="approvalRecords.length > 0"
+          :records="approvalRecords"
         />
       </template>
 
@@ -88,10 +77,15 @@
 
 <script setup name="OnboardingDialog">
 import { ref, computed, nextTick, getCurrentInstance } from "vue";
-import { add, submitCheck, flowCheck } from "@/api/personnel/onboarding";
+import { add } from "@/api/personnel/onboarding";
 import FormData from "./formData.vue";
 import ApprovalFlow from "@/components/ApprovalFlow/index.vue";
 import RecordSteps from "@/components/RecordSteps/index.vue";
+import {
+  getFlowNodes,
+  submitToFlow,
+  approval,
+} from "@/api/common/approval";
 import useUserStore from "@/store/modules/user";
 
 const { proxy } = getCurrentInstance();
@@ -101,6 +95,9 @@ const formDataRef = ref(null);
 const approvalFlowRef = ref(null);
 const currentData = ref(null);
 const approveRemark = ref("");
+// 审批记录与当前节点：列表行不带 records，详情打开时由 getFlowNodes 补齐
+const approvalRecords = ref([]);
+const approvalProgress = ref("");
 
 // 模式: add | view | approve
 const mode = ref("add");
@@ -123,32 +120,119 @@ const canSubmitCheck = computed(
     [0, 3, 4].includes(Number(currentData.value?.checkStatus))
 );
 
+/** 从用户对象里取姓名 */
+function pickUserName(user) {
+  return (
+    user?.nickName ||
+    user?.nick_name ||
+    user?.userName ||
+    user?.user_name ||
+    user?.name ||
+    ""
+  );
+}
+
 /**
- * 只读 ApprovalFlow 的回显数据（财务/合同详情风格）。
- * 组件内部 flowId 只从 modelValue 初始化（不响应 props.flowId），必须显式传，
- * 否则流程名称下拉、抄送人、审批流程详情整块都不显示。
- * 流程选项的 id 为 number，对 checkFlowId 做数值归一，保证严格比较能匹配。
+ * 审批记录状态文案：后端 getFlowNodes 返回的 checkStatusStr 映射与写入端语义错位
+ * （把"审核通过=2"翻成"驳回"），这里按原始 checkStatus 数字在前端自行映射。
+ * oa_flow_record.check_status 存的是审批后单据流转状态：
+ *   0 提交 / 1 通过(中间节点) / 2 通过(最终节点) / 3 驳回 / 4 撤销(撤回)
  */
-const flowModelValue = computed(() => {
-  const row = currentData.value || {};
-  const rawFlowId = row.checkFlowId;
-  const flowId =
-    rawFlowId === undefined || rawFlowId === null || rawFlowId === ""
-      ? ""
-      : Number.isNaN(Number(rawFlowId))
-        ? rawFlowId
-        : Number(rawFlowId);
-  return {
-    checkFlowId: flowId,
-    checkCopyUids: row.checkCopyUids || [],
-  };
-});
+function mapRecordStatusName(record) {
+  const raw = record?.checkStatus ?? record?.check_status;
+  const map = { 0: "提交", 1: "通过", 2: "通过", 3: "驳回", 4: "撤销" };
+  if (raw !== undefined && raw !== null && raw !== "") {
+    return map[Number(raw)] || "审批记录";
+  }
+  // 无原始数字时回退后端文案
+  return (
+    record?.checkStatusStr ||
+    record?.check_status_str ||
+    record?.statusStr ||
+    "审批记录"
+  );
+}
+
+/**
+ * 加载审批记录与当前进度（走公共网关 /basicdata/check/getFlowNodes）。
+ * 参数 flowId=checkFlowId、actionId=行 id；返回对象（非数组），字段经后端驼峰转换：
+ *  - records[]: checkUid / checkStatus / checkStatusStr / checkTimeStr / content
+ *  - nodes[].checkUserInfo[]: userId / nickName（审批人姓名来源）
+ *  - checkStepSort: 当前审批步骤序号
+ */
+function loadApprovalInfo(data) {
+  approvalRecords.value = [];
+  approvalProgress.value = "";
+  const status = Number(data?.checkStatus);
+  if (status === 0 || !data?.id || !data?.checkFlowId) return;
+
+  getFlowNodes({ flowId: data.checkFlowId, actionId: data.id })
+    .then((res) => {
+      const detail = res?.data || {};
+      const nodes = detail.nodes || [];
+
+      // 建立 用户ID→姓名 映射：审批人来自 nodes[].checkUserInfo，发起人用 detail
+      const userMap = {};
+      nodes.forEach((node) => {
+        const users = node.checkUserInfo || node.check_user_info || [];
+        users.forEach((user) => {
+          const id = user.userId ?? user.user_id ?? user.id;
+          const name = pickUserName(user);
+          if (id !== undefined && id !== null && name) userMap[String(id)] = name;
+        });
+      });
+      if (detail.adminId != null && (detail.nickName || detail.adminName)) {
+        userMap[String(detail.adminId)] = detail.nickName || detail.adminName;
+      }
+
+      // 审批记录：RecordSteps 需要 typeName / checkTimeStr / checkUser / content
+      const rawRecords = detail.records || data.records || [];
+      approvalRecords.value = rawRecords.map((record) => ({
+        typeName: mapRecordStatusName(record),
+        checkUser:
+          record.checkUserName ||
+          record.check_user_name ||
+          userMap[String(record.checkUid ?? record.check_uid)] ||
+          "-",
+        checkTimeStr:
+          record.checkTimeStr ||
+          record.check_time_str ||
+          record.checkTime ||
+          record.check_time ||
+          "",
+        content: record.content || "",
+      }));
+
+      // 审核中展示当前节点：第 N 步 + 当前审批人
+      if (status === 1) {
+        const currentSort = Number(
+          detail.checkStepSort ?? detail.check_step_sort ?? data.checkStepSort ?? 0
+        );
+        const currentNode = nodes.find(
+          (node) => Number(node.sort) === currentSort
+        );
+        if (currentNode) {
+          const names = (currentNode.checkUserInfo || currentNode.check_user_info || [])
+            .map(pickUserName)
+            .filter(Boolean);
+          approvalProgress.value = `当前进度：第 ${currentSort + 1} 步${
+            names.length ? ` · ${names.join("、")}` : ""
+          }`;
+        }
+      }
+    })
+    .catch((error) => {
+      console.error("获取审批记录失败:", error);
+    });
+}
 
 /** 关闭弹窗 */
 function handleClose() {
   formDataRef.value?.resetForm();
   currentData.value = null;
   approveRemark.value = "";
+  approvalRecords.value = [];
+  approvalProgress.value = "";
   mode.value = "add";
 }
 
@@ -156,6 +240,8 @@ function handleClose() {
 function open() {
   mode.value = "add";
   currentData.value = null;
+  approvalRecords.value = [];
+  approvalProgress.value = "";
   dialogVisible.value = true;
   nextTick(() => {
     formDataRef.value?.resetForm();
@@ -167,6 +253,7 @@ function openView(data) {
   mode.value = "view";
   currentData.value = data;
   dialogVisible.value = true;
+  loadApprovalInfo(data);
   nextTick(() => {
     formDataRef.value?.resetForm();
     formDataRef.value?.setFormData(data);
@@ -178,6 +265,7 @@ function openApprove(data) {
   mode.value = "approve";
   currentData.value = data;
   dialogVisible.value = true;
+  loadApprovalInfo(data);
   nextTick(() => {
     formDataRef.value?.resetForm();
     formDataRef.value?.setFormData(data);
@@ -244,7 +332,7 @@ function handleSubmit() {
   });
 }
 
-/** 详情中提交审批：选择流程后走 /api/flow/submitCheck 进入审批流程 */
+/** 详情中提交审批：走公共 submitToFlow（POST /basicdata/check/submitCheck），对齐请假 */
 function handleSubmitCheck() {
   const flow = approvalFlowRef.value?.getSelectedFlow?.();
   const flowId = flow?.id ?? approvalFlowRef.value?.getFlowId?.();
@@ -257,11 +345,12 @@ function handleSubmitCheck() {
   proxy.$modal
     .confirm("提交后将进入审批流程，确认提交审批吗？")
     .then(() =>
-      submitCheck({
+      submitToFlow({
+        content: "提交审批",
         actionId: currentData.value.id,
         flowId: flowId,
-        checkName: "entry_apply",
-        checkUids: "",
+        checkName: flow?.checkTable || "entry_apply",
+        checkFiles: "",
         checkCopyUids: checkCopyUids,
       })
     )
@@ -273,27 +362,21 @@ function handleSubmitCheck() {
     .catch(() => {});
 }
 
-/** 审批操作：通过 check=1 / 驳回 check=2，走 /api/flow/flowCheck
- *  通过时审批意见非必填，驳回时必填 */
+/** 审批操作：走公共 approval（PUT /basicdata/check），对齐请假 ApprovalButtons
+ *  checkStatus: 1通过 / 2驳回；通过时审批意见非必填，驳回时必填 */
 function handleApprove(check) {
   const remark = approveRemark.value.trim();
   if (Number(check) === 2 && !remark) {
     proxy.$modal.msgWarning("请输入审批意见");
     return;
   }
-  // 按接口示例组装：通过带完整字段，驳回仅带 4 个核心字段
-  const data = {
+  approval({
     actionId: currentData.value.id,
-    checkName: "entry_apply",
-    check: Number(check),
+    flowId: currentData.value.checkFlowId,
+    checkNode: currentData.value.checkStepSort,
+    checkStatus: Number(check),
     content: remark,
-  };
-  if (Number(check) === 1) {
-    data.checkFiles = "";
-    data.checkUids = "";
-    data.checkNode = currentData.value.checkStepSort;
-  }
-  flowCheck(data).then(() => {
+  }).then(() => {
     proxy.$modal.msgSuccess(Number(check) === 1 ? "审批通过" : "已驳回");
     dialogVisible.value = false;
     emit("success");
@@ -310,7 +393,7 @@ const canRevoke = computed(
     Number(currentData.value?.adminId) === Number(userStore.id)
 );
 
-/** 详情中撤销：prompt 输入原因后走 flowCheck check=3 */
+/** 详情中撤销：走公共 approval（PUT /basicdata/check），checkStatus=3 */
 function handleRevoke() {
   proxy.$modal
     .prompt("请输入撤销原因", "撤销审批", {
@@ -320,10 +403,11 @@ function handleRevoke() {
       inputErrorMessage: "撤销原因不能为空",
     })
     .then(({ value }) =>
-      flowCheck({
+      approval({
         actionId: currentData.value.id,
-        checkName: "entry_apply",
-        check: 3,
+        flowId: currentData.value.checkFlowId,
+        checkNode: currentData.value.checkStepSort,
+        checkStatus: 3,
         content: value,
       })
     )
@@ -358,6 +442,14 @@ defineExpose({
 }
 .approval-flow-wrapper {
   overflow-x: hidden;
+}
+.approval-progress {
+  margin: 16px 0 0;
+  padding: 10px 15px;
+  background: #f4f4f5;
+  border-radius: 4px;
+  color: #606266;
+  font-size: 13px;
 }
 </style>
 
