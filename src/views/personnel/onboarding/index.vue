@@ -1,0 +1,55 @@
+<template>
+  <div class="main-content">
+    <div class="main">
+      <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
+        <el-tab-pane
+          v-for="tab in tabs"
+          :label="tab.label"
+          :name="tab.name"
+        />
+      </el-tabs>
+      <OnboardingList :type="activeType" :label="activeLabel" />
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { reactive, ref, computed } from "vue";
+import OnboardingList from "./components/index.vue";
+
+const activeName = ref("All");
+
+// 计算当前选中的 type
+const activeType = computed(() => {
+  const currentTab = tabs.find((tab) => tab.name === activeName.value);
+  return currentTab ? currentTab.type : 0;
+});
+
+// 计算当前选中的 label
+const activeLabel = computed(() => {
+  const currentTab = tabs.find((tab) => tab.name === activeName.value);
+  return currentTab ? currentTab.label : "全部";
+});
+
+const tabs = reactive([
+  { label: "全部", name: "All", type: 0 },
+  { label: "我申请的", name: "MyDocuments", type: 1 },
+  { label: "待我审批", name: "WaitMe", type: 2 },
+  { label: "我已审批", name: "MeApproved", type: 3 },
+  { label: "抄送我的", name: "CopyMe", type: 4 },
+]);
+
+function handleClick() {}
+</script>
+
+<style lang="less" scoped>
+.main {
+  width: 100%;
+  height: 100%;
+}
+.demo-tabs {
+  padding: 10px 20px;
+  background-color: #fff;
+  border-radius: 4px;
+}
+</style>

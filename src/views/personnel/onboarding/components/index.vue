@@ -1,0 +1,163 @@
+<template>
+  <div class="tabs-container">
+    <TableList
+      :api="getPageList"
+      :columns="columns"
+      :operation-column="operationColumn"
+      :toolbar-buttons="headerButs"
+      :params="{ tab: type }"
+      :page-size="20"
+      row-key="id"
+      ref="tableList"
+    >
+      <template #checkStatus="{ row }">
+        <dict-tag :options="check_status" :value="Number(row.checkStatus)" />
+      </template>
+      <template #confirmStatus="{ row }">
+        <el-tag v-if="Number(row.confirmStatus) === 1" type="success">已入职</el-tag>
+        <el-tag v-else type="info">未入职</el-tag>
+      </template>
+      <template #createTime="{ row }">
+        <el-tooltip :content="row.createTime" placement="top">
+          <span class="ellipsis-text">{{ row.createTime || '-' }}</span>
+        </el-tooltip>
+      </template>
+      <template #checkName="{ row }">
+        <el-tooltip :content="row.checkName" placement="top">
+          <span class="ellipsis-text">{{ row.checkName || '-' }}</span>
+        </el-tooltip>
+      </template>
+    </TableList>
+    <OnboardingDialog ref="dialogRef" @success="handleSuccess" />
+    <EntryDialog ref="entryDialogRef" @success="handleSuccess" />
+  </div>
+</template>
+
+<script setup>
+import { ref, getCurrentInstance } from "vue";
+import TableList from "@/components/tableList/index.vue";
+import useUserStore from "@/store/modules/user";
+import {
+  getPageList,
+  exportData,
+  del,
+  flowCheck,
+} from "@/api/personnel/onboarding";
+import { columns, getHeaderButs, getOperationColumn } from "./config/colums";
+import OnboardingDialog from "./components/add.vue";
+import EntryDialog from "./components/EntryDialog.vue";
+
+const props = defineProps({
+  type: {
+    type: [String, Number],
+    required: true,
+  },
+});
+
+const { proxy } = getCurrentInstance();
+const { check_status } = proxy.useDict("check_status");
+const userStore = useUserStore();
+const tableList = ref(null);
+const dialogRef = ref(null);
+const entryDialogRef = ref(null);
+
+/** 新增按钮操作 */
+function handleAdd() {
+  dialogRef.value.open();
+}
+
+/** 查看按钮操作（列表接口已返回完整字段，直接使用行数据） */
+function handleView(row) {
+  dialogRef.value.openView(row);
+}
+
+/** 审批按钮操作（列表接口已返回完整字段，直接使用行数据） */
+function handleApprove(row) {
+  dialogRef.value.openApprove(row);
+}
+
+/** 确认入职按钮操作 */
+function handleEntry(row) {
+  entryDialogRef.value.open(row);
+}
+
+/** 撤回按钮操作：走 /api/flow/flowCheck，check=3 */
+function handleRevoke(row) {
+  proxy.$modal
+    .confirm("确认撤回该入职申请吗？")
+    .then(() =>
+      flowCheck({
+        actionId: row.id,
+        checkName: "entry_apply",
+        check: 3,
+        content: "撤回申请",
+      })
+    )
+    .then(() => {
+      proxy.$modal.msgSuccess("撤回成功");
+      handleSuccess();
+    })
+    .catch(() => {});
+}
+
+/** 删除按钮操作 */
+function handleDelete(row) {
+  proxy.$modal
+    .confirm("确认删除该入职申请吗？")
+    .then(() => del(row.id))
+    .then(() => {
+      proxy.$modal.msgSuccess("删除成功");
+      handleSuccess();
+    })
+    .catch(() => {});
+}
+
+/** 导出按钮操作 */
+async function handleExport() {
+  const queryParams = tableList.value.getQueryParams();
+  try {
+    const res = await exportData(queryParams);
+    const blob = new Blob([res]);
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `入职申请导出_${proxy.parseTime(new Date(), "{y}-{m}-{d}")}.xlsx`;
+    link.click();
+    window.URL.revokeObjectURL(url);
+  } catch (e) {
+    proxy.$modal.msgError("导出失败");
+  }
+}
+
+/** 操作成功回调 */
+function handleSuccess() {
+  tableList.value.refresh();
+}
+
+const allHeaderButs = getHeaderButs(handleAdd, handleExport);
+const headerButs = allHeaderButs.filter((btn) => btn.isShow?.() !== false);
+const operationColumn = getOperationColumn(
+  {
+    onView: handleView,
+    onApprove: handleApprove,
+    onEntry: handleEntry,
+    onRevoke: handleRevoke,
+    onDelete: handleDelete,
+  },
+  () => userStore.id
+);
+</script>
+
+<style lang="less" scoped>
+.tabs-container {
+  height: calc(100% - 80px);
+}
+.ellipsis-text {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+</style>

@@ -221,15 +221,16 @@ export const getOperationColumn = (onEdit, onView, onDelete, onInterviewResult, 
       onClick: row => onInterviewResult?.(row),
       icon: 'pass'
     },
-    {
-      label: '正式入场',
-      type: 'danger',
-      size: 'small',
-      isShow: row => row.status == 2,
-      onClick: row => onEntry?.(row),
-      icon: 'onboarding'
-    },
-    
+    // 确认入职统一走「入职申请」模块，简历库不再提供该入口（保留配置便于后续恢复）
+    // {
+    //   label: '正式入场',
+    //   type: 'danger',
+    //   size: 'small',
+    //   isShow: row => row.status == 2,
+    //   onClick: row => onEntry?.(row),
+    //   icon: 'onboarding'
+    // },
+
     {
       label: '释放简历',
       type: 'warning',
