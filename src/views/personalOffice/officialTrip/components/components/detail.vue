@@ -21,10 +21,16 @@
         <ApprovalNodes :nodes="flowNodes" :currentStepSort="currentCheckStepSort" />
       </div>
 
-      <!-- 其他状态：提示到编辑弹窗重新提交 -->
-      <div v-else class="approval-flow-tip">
-        该单据可在列表中点击「编辑」进入编辑弹窗重新提交审批
-      </div>
+      <!-- 待提交/驳回/撤销状态：显示审批流程选择，可在详情中提交审批 -->
+      <ApprovalFlow
+        v-else
+        ref="approvalFlowRef"
+        :flowId="currentData?.checkFlowId"
+        :actionId="currentData?.id"
+        :disabled="!isApprovalFlowEditable"
+        flow-title="出差"
+        auto-select-single
+      />
 
       <!-- records 记录数据（当 checkStatus != 0 时显示） -->
       <RecordSteps
@@ -37,7 +43,7 @@
       <div class="dialog-footer">
         <ApprovalButtons
           :current-data="currentData"
-          :show-submit-approval="false"
+          :approval-flow-ref="approvalFlowRef"
           @success="handleSuccess"
           @close-dialog="dialogVisible = false"
         />
@@ -51,6 +57,7 @@
 
 <script setup name="LeaveDetail">
 import { ref, computed, nextTick } from "vue";
+import ApprovalFlow from "@/components/ApprovalFlow/index.vue";
 import ApprovalButtons from "@/components/ApprovalFlow/ApprovalButtons.vue";
 import ApprovalNodes from "@/components/ApprovalFlow/ApprovalNodes.vue";
 import FormData from "./formData.vue";
@@ -59,6 +66,7 @@ import { getFlowNodes } from "@/api/common/approval";
 
 const dialogVisible = ref(false);
 const formDataRef = ref(null);
+const approvalFlowRef = ref(null);
 const flowNodes = ref([]);
 const currentCheckStepSort = ref(null);
 const currentData = ref(null);
@@ -88,6 +96,18 @@ function openView(data) {
   nextTick(() => {
     formDataRef.value?.resetForm();
     formDataRef.value?.setFormData(data);
+
+    // 设置审批流程数据（供详情中提交审批使用）
+    if (data.checkFlowId) {
+      approvalFlowRef.value?.setFlowId(data.checkFlowId);
+    }
+
+    if (data.checkCopyUids) {
+      const copyUids = Array.isArray(data.checkCopyUids)
+        ? data.checkCopyUids
+        : data.checkCopyUids.split(",");
+      approvalFlowRef.value?.setCopyUids(copyUids);
+    }
 
     // 如果是审批中或审批完结状态，获取审批节点信息
     if (!isApprovalFlowEditable.value && data.checkFlowId && data.id) {
@@ -135,13 +155,6 @@ defineExpose({
   margin: 20px 0 15px 0;
   padding-left: 10px;
   border-left: 3px solid #409eff;
-}
-.approval-flow-tip {
-  padding: 12px 15px;
-  background-color: #f4f4f5;
-  border-radius: 4px;
-  color: #909399;
-  font-size: 13px;
 }
 </style>
 
