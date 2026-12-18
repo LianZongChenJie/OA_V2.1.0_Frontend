@@ -35,7 +35,7 @@
   </div>
 </template>
 <script setup>
-import { reactive, ref, getCurrentInstance } from "vue";
+import { reactive, ref, getCurrentInstance, watch, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import TableList from "@/components/tableList/index.vue";
 import { getPageList, getDetail, del, updateStatus } from "@/api/financial/invoiceMsg";
@@ -129,6 +129,23 @@ function handleFundDetail(row) {
   currentRowId.value = row.id;
   fundDialogVisible.value = true;
 }
+
+// 消息链接直达详情：/financial/invoiceMsg?id=xxx -> 自动拉取详情并弹窗
+async function openDetailById(id) {
+  if (!id) return;
+  const res = await getDetail(id);
+  if (res) {
+    addDialogRef.value?.openView(res.data || res);
+  }
+}
+
+watch(
+  () => route.query.id,
+  (id) => {
+    if (id) nextTick(() => openDetailById(id));
+  },
+  { immediate: true }
+);
 
 const headerButs = getHeaderButs(handleAdd);
 const operationColumn = getOperationColumn(handleEdit, handleView, handleDelete, handleOpen, handleInvalidate, handleFundDetail, userStore.id);

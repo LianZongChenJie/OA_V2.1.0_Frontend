@@ -18,7 +18,8 @@
 </template>
 
 <script setup>
-import { ref, getCurrentInstance, computed, watch } from "vue";
+import { ref, getCurrentInstance, computed, watch, nextTick } from "vue";
+import { useRoute } from "vue-router";
 import TableList from "@/components/tableList/index.vue";
 import { getPageList, getDetail, deleteenterPrise } from "@/api/personalOffice/workReport/index.js";
 import { columns, getHeaderButs, getOperationColumn } from "./config/colums";
@@ -38,6 +39,7 @@ const props = defineProps({
 const { proxy } = getCurrentInstance();
 const { message_module_status } = proxy.useDict("message_module_status");
 
+const route = useRoute();
 const tableList = ref(null);
 const addDialogRef = ref(null);
 
@@ -122,6 +124,23 @@ const operationColumn = computed(() => {
     };
   }
 });
+
+// 消息链接直达详情：/personalOffice/workReport?id=xxx -> 自动拉取详情并弹窗
+async function openDetailById(id) {
+  if (!id) return;
+  const res = await getDetail(id);
+  if (res) {
+    addDialogRef.value?.openView(res.data || res);
+  }
+}
+
+watch(
+  () => route.query.id,
+  (id) => {
+    if (id) nextTick(() => openDetailById(id));
+  },
+  { immediate: true }
+);
 
 defineExpose({ refreshTable });
 </script>

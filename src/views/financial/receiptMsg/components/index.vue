@@ -53,7 +53,7 @@
   </div>
 </template>
 <script setup>
-import { reactive, ref, getCurrentInstance } from "vue";
+import { reactive, ref, getCurrentInstance, watch, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import TableList from "@/components/tableList/index.vue";
 import {
@@ -156,6 +156,23 @@ async function handlePaymentDetail(row) {
   currentInvoiceAmount.value = row.amount; // 保存发票金额
   paymentDetailVisible.value = true;
 }
+
+// 消息链接直达详情：/financial/receiptMsg?id=xxx -> 自动拉取详情并弹窗
+async function openDetailById(id) {
+  if (!id) return;
+  const res = await getDetail(id);
+  if (res) {
+    addDialogRef.value?.openView(res.data || res);
+  }
+}
+
+watch(
+  () => route.query.id,
+  (id) => {
+    if (id) nextTick(() => openDetailById(id));
+  },
+  { immediate: true }
+);
 
 const headerButs = getHeaderButs(handleAdd);
 const operationColumn = getOperationColumn(

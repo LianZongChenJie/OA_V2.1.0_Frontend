@@ -25,7 +25,8 @@
   </div>
 </template>
 <script setup>
-import { ref, getCurrentInstance } from "vue";
+import { ref, getCurrentInstance, watch, nextTick } from "vue";
+import { useRoute } from "vue-router";
 import TableList from "@/components/tableList/index.vue";
 import { getPageList, getDetail, del, returnSeal } from "@/api/administration/seal/apply";
 import { columns, getHeaderButs, getOperationColumn } from "./config/colums";
@@ -34,6 +35,7 @@ import AddDialog from "./components/add.vue";
 const { proxy } = getCurrentInstance();
 const { check_status,seal_type,seal_status } = proxy.useDict("check_status","seal_type","seal_status");
 
+const route = useRoute();
 const tableList = ref(null);
 const addDialogRef = ref(null);
 
@@ -88,6 +90,23 @@ async function handleReturnSeal(row) {
     console.error("还章失败", e);
   }
 }
+
+// 消息链接直达详情：/administration/seal/apply?id=xxx -> 自动拉取详情并弹窗
+async function openDetailById(id) {
+  if (!id) return;
+  const res = await getDetail(id);
+  if (res) {
+    addDialogRef.value?.openView(res.data || res);
+  }
+}
+
+watch(
+  () => route.query.id,
+  (id) => {
+    if (id) nextTick(() => openDetailById(id));
+  },
+  { immediate: true }
+);
 
 const headerButs = getHeaderButs(handleAdd);
 const operationColumn = getOperationColumn(

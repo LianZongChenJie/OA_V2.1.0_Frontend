@@ -34,10 +34,11 @@
 </template>
 
 <script setup>
-import { ref, getCurrentInstance } from "vue";
+import { ref, getCurrentInstance, watch, nextTick } from "vue";
+import { useRoute } from "vue-router";
 import TableList from "@/components/tableList/index.vue";
 import useUserStore from "@/store/modules/user";
-import { getPageList, exportData, del } from "@/api/personnel/onboarding";
+import { getPageList, getDetail, exportData, del } from "@/api/personnel/onboarding";
 import { approval } from "@/api/common/approval";
 import { columns, getHeaderButs, getOperationColumn } from "./config/colums";
 import OnboardingDialog from "./components/add.vue";
@@ -53,6 +54,7 @@ const props = defineProps({
 const { proxy } = getCurrentInstance();
 const { check_status } = proxy.useDict("check_status");
 const userStore = useUserStore();
+const route = useRoute();
 const tableList = ref(null);
 const dialogRef = ref(null);
 const entryDialogRef = ref(null);
@@ -130,6 +132,23 @@ async function handleExport() {
 function handleSuccess() {
   tableList.value.refresh();
 }
+
+// 消息链接直达详情：/personnel/onboarding?id=xxx -> 自动拉取详情并弹窗
+async function openDetailById(id) {
+  if (!id) return;
+  const res = await getDetail(id);
+  if (res) {
+    dialogRef.value?.openView(res.data || res);
+  }
+}
+
+watch(
+  () => route.query.id,
+  (id) => {
+    if (id) nextTick(() => openDetailById(id));
+  },
+  { immediate: true }
+);
 
 const allHeaderButs = getHeaderButs(handleAdd, handleExport);
 const headerButs = allHeaderButs.filter((btn) => btn.isShow?.() !== false);

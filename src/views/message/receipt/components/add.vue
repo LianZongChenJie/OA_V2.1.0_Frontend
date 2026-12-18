@@ -63,9 +63,9 @@
         />
       </el-form-item>
 
-      <!-- 消息链接：仅生日墙链接展示，其余消息模板配置的链接会 404，不展示 -->
-      <el-form-item v-if="isBirthdayLink" label="相关链接">
-        <el-button type="primary" link @click="handleOpenLink">查看员工生日墙</el-button>
+      <!-- 消息链接 -->
+      <el-form-item v-if="form.msgLink" label="相关链接">
+        <el-button type="primary" link @click="handleOpenLink">查看相关链接</el-button>
       </el-form-item>
 
     </el-form>
@@ -100,11 +100,6 @@ const form = reactive({
 });
 
 const dialogTitle = computed(() => "查看消息");
-
-// 仅生日墙消息展示「相关链接」（生日墙页面路径含 birthdayWall，其余消息模板配置的链接会 404）
-const isBirthdayLink = computed(() => {
-  return !!form.msgLink && String(form.msgLink).toLowerCase().includes("birthday");
-});
 
 function reset() {
   Object.assign(form, {
@@ -155,8 +150,18 @@ async function openView(data) {
 }
 
 function handleOpenLink() {
-  if (!isBirthdayLink.value) return;
-  proxy.$tab.openPage('员工生日墙', form.msgLink);
+  if (!form.msgLink) return;
+  // openPage 内部用 router.push({ path, query })，path 里拼 ?id=xxx 会被丢弃，
+  // 需把 query 拆出来作为第三个参数传入（兼容 /xxx?id=1 与纯 path 两种链接）
+  const [path, queryString] = String(form.msgLink).split("?");
+  let params;
+  if (queryString) {
+    params = {};
+    new URLSearchParams(queryString).forEach((value, key) => {
+      params[key] = value;
+    });
+  }
+  proxy.$tab.openPage("相关链接", path, params);
 }
 
 // 收件箱不需要编辑和新增

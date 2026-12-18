@@ -14,7 +14,7 @@
   </div>
 </template>
 <script setup>
-import { reactive, ref, computed } from "vue";
+import { reactive, ref, computed, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import HaveInvoice from "./components/haveInvoice/index.vue";
@@ -22,7 +22,14 @@ import NoInvoice from "./components/noInvoice/index.vue";
 
 const route = useRoute();
 const router = useRouter();
-const activeName = ref("haveInVoice");
+// 消息链接带 id 进入时，默认选中「无发票的回款」tab（对应无发票回款单据）
+const activeName = ref(route.query.id ? "noInVoice" : "haveInVoice");
+watch(
+  () => route.query.id,
+  (id) => {
+    if (id) activeName.value = "noInVoice";
+  }
+);
 
 // 计算当前选中的 type
 const activeType = computed(() => {

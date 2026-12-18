@@ -19,7 +19,8 @@
   </div>
 </template>
 <script setup>
-import { ref, getCurrentInstance } from "vue";
+import { ref, getCurrentInstance, watch, nextTick } from "vue";
+import { useRoute } from "vue-router";
 import TableList from "@/components/tableList/index.vue";
 import {
   getPageList,
@@ -36,6 +37,7 @@ const { personnel_transfer_status, check_status } = proxy.useDict(
   "check_status",
 );
 
+const route = useRoute();
 const tableList = ref(null);
 const addDialogRef = ref(null);
 
@@ -94,6 +96,23 @@ async function handleTransfer(row) {
 function handleSuccess() {
   tableList.value.refresh();
 }
+
+// 消息链接直达详情：/personnel/transfer?id=xxx -> 自动拉取详情并弹窗
+async function openDetailById(id) {
+  if (!id) return;
+  const res = await getDetail(id);
+  if (res) {
+    addDialogRef.value?.openView(res.data || res);
+  }
+}
+
+watch(
+  () => route.query.id,
+  (id) => {
+    if (id) nextTick(() => openDetailById(id));
+  },
+  { immediate: true }
+);
 
 const headerButs = getHeaderButs(handleAdd);
 const operationColumn = getOperationColumn(

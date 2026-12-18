@@ -19,10 +19,19 @@
 </template>
 
 <script setup>
-import { reactive, ref, computed } from "vue";
+import { reactive, ref, computed, watch } from "vue";
+import { useRoute } from "vue-router";
 import RegularList from "./components/index.vue";
 
-const activeName = ref("CustomerStatus");
+const route = useRoute();
+// 消息链接带 id 进入时，默认选中「接收的汇报」tab（接收人收到的汇报单据）
+const activeName = ref(route.query.id ? "CustomerIntention" : "CustomerStatus");
+watch(
+  () => route.query.id,
+  (id) => {
+    if (id) activeName.value = "CustomerIntention";
+  }
+);
 const regularListRef = ref(null);
 
 
