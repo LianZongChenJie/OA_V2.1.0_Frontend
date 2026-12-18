@@ -23,6 +23,7 @@
       <el-table :data="traceList" border stripe size="small" style="width: 100%">
         <el-table-column label="跟进时间" prop="followTimeStr" width="150" align="center" />
         <el-table-column label="联系人" prop="contactName" width="90" align="center" show-overflow-tooltip />
+        <el-table-column label="联系电话" prop="contactPhone" width="120" align="center" show-overflow-tooltip />
         <el-table-column label="跟进方式" width="90" align="center">
           <template #default="{ row }">
             <el-tag
@@ -98,15 +99,8 @@
       @closed="resetForm"
     >
       <el-form ref="formRef" :model="traceForm" :rules="rules" label-width="110px">
-        <el-form-item label="联系人" prop="contactId">
-          <el-select v-model="traceForm.contactId" placeholder="请选择联系人" filterable style="width: 100%">
-            <el-option
-              v-for="user in userOptions"
-              :key="user.userId"
-              :label="user.nickName"
-              :value="user.userId"
-            />
-          </el-select>
+        <el-form-item label="联系人" prop="contactName">
+          <el-input v-model="traceForm.contactName" placeholder="请输入联系人" style="width: 100%" />
         </el-form-item>
         <el-form-item label="跟进方式" prop="types">
           <el-select v-model="traceForm.types" placeholder="请选择跟进方式" style="width: 100%">
@@ -117,6 +111,9 @@
               :value="Number(item.value)"
             />
           </el-select>
+        </el-form-item>
+        <el-form-item label="联系电话" prop="contactPhone">
+          <el-input v-model="traceForm.contactPhone" placeholder="请输入联系电话" style="width: 100%" />
         </el-form-item>
         <el-form-item label="当前阶段" prop="stage">
           <el-select v-model="traceForm.stage" placeholder="请选择当前阶段" clearable style="width: 100%">
@@ -176,7 +173,6 @@ import { ref, reactive, computed, watch, onMounted, nextTick, getCurrentInstance
 import { Plus, Document } from "@element-plus/icons-vue";
 import UploadAttachmentList from "@/components/UploadAttachmentList/index.vue";
 import { getPageList, add, edit, getDetail, del } from "@/api/customer/trace";
-import { listUser } from "@/api/system/user.js";
 import { downloadFile } from "@/utils/download";
 import useUserStore from "@/store/modules/user";
 
@@ -209,16 +205,6 @@ const props = defineProps({
 const loading = ref(false);
 const traceList = ref([]);
 
-// 员工列表（与「归属员工」数据源一致，用于「联系人」下拉）
-const userOptions = ref([]);
-
-// 获取员工列表
-function getUserList() {
-  listUser({ pageNum: 1, pageSize: 1000 }).then((response) => {
-    userOptions.value = response.rows || [];
-  });
-}
-
 // 字典样式映射
 const followTypeTagClass = computed(() => {
   const map = {};
@@ -243,8 +229,9 @@ const attachments = ref([]);
 
 const traceForm = reactive({
   id: undefined,
-  contactId: undefined,
+  contactName: "",
   types: undefined,
+  contactPhone: "",
   stage: undefined,
   followTime: new Date(),
   nextTime: undefined,
@@ -252,7 +239,7 @@ const traceForm = reactive({
 });
 
 const rules = {
-  contactId: [{ required: true, message: "请选择联系人", trigger: "change" }],
+  contactName: [{ required: true, message: "请输入联系人", trigger: "blur" }],
   types: [{ required: true, message: "请选择跟进方式", trigger: "change" }],
   followTime: [{ required: true, message: "请选择跟进时间", trigger: "change" }],
   nextTime: [{ required: true, message: "请选择下次沟通时间", trigger: "change" }],
@@ -297,8 +284,9 @@ async function handleEdit(row) {
     data = res.data || res || row;
   }
   traceForm.id = data.id;
-  traceForm.contactId = data.contactId || undefined;
+  traceForm.contactName = data.contactName || "";
   traceForm.types = data.types ? Number(data.types) : undefined;
+  traceForm.contactPhone = data.contactPhone || "";
   traceForm.stage = data.stage ? Number(data.stage) : undefined;
   traceForm.followTime = data.followTime ? new Date(Number(data.followTime) * 1000) : new Date();
   traceForm.nextTime = data.nextTime ? new Date(Number(data.nextTime) * 1000) : undefined;
@@ -329,8 +317,9 @@ async function handleSave() {
 
   const payload = {
     cid: Number(props.customerId),
-    contactId: Number(traceForm.contactId),
+    contactName: traceForm.contactName,
     types: Number(traceForm.types),
+    contactPhone: traceForm.contactPhone,
     stage: traceForm.stage ? Number(traceForm.stage) : 0,
     followTime: Math.floor(new Date(traceForm.followTime).getTime() / 1000),
     nextTime: Math.floor(new Date(traceForm.nextTime).getTime() / 1000),
@@ -367,8 +356,9 @@ function handleDownload(row, file) {
 // 重置表单
 function resetForm() {
   traceForm.id = undefined;
-  traceForm.contactId = undefined;
+  traceForm.contactName = "";
   traceForm.types = undefined;
+  traceForm.contactPhone = "";
   traceForm.stage = undefined;
   traceForm.followTime = new Date();
   traceForm.nextTime = undefined;
@@ -404,7 +394,6 @@ watch(
 );
 
 onMounted(() => {
-  getUserList();
   if (Array.isArray(props.externalList)) {
     traceList.value = props.externalList;
   } else if (props.customerId) {

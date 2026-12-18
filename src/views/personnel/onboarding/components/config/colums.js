@@ -163,7 +163,9 @@ export const getHeaderButs = (onAdd, onExport) => [
     icon: "download",
     size: "default",
     onClick: onExport,
+    // 暂不开放导出：先隐藏按钮，保留配置便于后续恢复
     isShow: () => auth.hasPermi("personnel:talent:export"),
+    // isShow: () => false,
   },
 ];
 
