@@ -118,6 +118,39 @@
       </el-col>
     </el-row>
 
+    <!-- 入职信息：部门与岗位（新增时录入，详情/审批只读回显） -->
+    <el-row :gutter="20">
+      <el-col :span="12">
+        <el-form-item label="入职部门" prop="entryDid">
+          <DeptCascader
+            v-model="form.entryDid"
+            :readonly="readonly"
+            :emit-path="false"
+          />
+        </el-form-item>
+      </el-col>
+      <el-col :span="12">
+        <el-form-item label="入职岗位" prop="positionId">
+          <el-select
+            v-model="form.positionId"
+            :disabled="readonly"
+            placeholder="请选择岗位"
+            filterable
+            clearable
+            style="width: 100%"
+            @focus="loadPostList"
+          >
+            <el-option
+              v-for="item in postOptions"
+              :key="item.postId || item.id"
+              :label="item.postName"
+              :value="item.postId || item.id"
+            />
+          </el-select>
+        </el-form-item>
+      </el-col>
+    </el-row>
+
     <el-row :gutter="20">
       <el-col :span="24">
         <el-form-item label="备注" prop="personalDesc">
@@ -136,8 +169,10 @@
 </template>
 
 <script setup name="OnboardingFormData">
-import { ref, reactive, nextTick, getCurrentInstance } from "vue";
+import { ref, reactive, nextTick, onMounted, getCurrentInstance } from "vue";
 import CityCascader from "@/components/CityCascader/index.vue";
+import DeptCascader from "@/components/DeptCascader/index.vue";
+import { listPost } from "@/api/system/post.js";
 
 const props = defineProps({
   readonly: {
@@ -153,6 +188,23 @@ const formRef = ref(null);
 const cascaderRef = ref(null);
 // 城市级联选中值（省/市/区 ID 数组），用于组件绑定与回显
 const cityCascaderValue = ref([]);
+// 岗位下拉数据（listPost）
+const postOptions = ref([]);
+
+/** 加载岗位下拉（首次聚焦时拉取，只拉一次） */
+const loadPostList = async () => {
+  if (postOptions.value.length > 0) return;
+  try {
+    const res = await listPost({ pageNum: 1, pageSize: 1000 });
+    postOptions.value = res.rows || res.data || [];
+  } catch (error) {
+    console.error("加载岗位失败：", error);
+  }
+};
+
+onMounted(() => {
+  loadPostList();
+});
 
 // 表单初始值：字段名与列表接口 /personnel/entry/list 返回字段一致，详情回显直接同名赋值
 // 未在弹窗展示的字段仍保留定义，保证提交组装与详情回显不报错
@@ -218,6 +270,8 @@ const rules = {
     { required: true, message: "请输入毕业院校", trigger: "blur" },
   ],
   graduateDay: [{ required: true, message: "请选择毕业年份", trigger: "change" }],
+  entryDid: [{ required: true, message: "请选择入职部门", trigger: "change" }],
+  positionId: [{ required: true, message: "请选择入职岗位", trigger: "change" }],
 };
 
 /** 城市选择变化：保存城市名称与城市ID（省,市,区） */
@@ -248,6 +302,16 @@ function resetForm() {
   formRef.value?.clearValidate();
 }
 
+/**
+ * 部门字段回显：表单用 entryDid（新增提交字段），后端详情/列表可能返回 toDid。
+ * 优先 entryDid，兼容 toDid，保证详情/审批弹窗能回显入职部门。
+ */
+function pickEntryDid(data) {
+  if (data.entryDid !== undefined && data.entryDid !== null) return data.entryDid;
+  if (data.toDid !== undefined && data.toDid !== null) return data.toDid;
+  return null;
+}
+
 /** 填充表单数据（接口字段名与表单字段名一致，直接同名赋值） */
 function setFormData(data) {
   if (!data) return;
@@ -256,6 +320,15 @@ function setFormData(data) {
       form[key] = data[key];
     }
   });
+  // 入职部门：表单用 entryDid，兼容后端详情/列表返回的 toDid
+  form.entryDid = pickEntryDid(data);
+  // 岗位 positionId 已由上方同名遍历赋值；若后端只返回岗位名称，这里按名称反查一次
+  if ((form.positionId === "" || form.positionId === null) && data.positionTitle) {
+    const matched = postOptions.value.find(
+      (item) => item.postName === data.positionTitle
+    );
+    if (matched) form.positionId = matched.postId || matched.id;
+  }
   // 城市：优先用 city，兼容旧数据由 nativePlace 还原；年龄：优先用后端 age，兼容旧数据由 birthday 折算
   form.city = data.city || data.nativePlace || "";
   form.age = data.age !== undefined && data.age !== null ? data.age : calcAge(data.birthday);

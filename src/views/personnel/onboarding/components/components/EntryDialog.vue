@@ -62,9 +62,9 @@
             >
               <el-option
                 v-for="item in postOptions"
-                :key="item.id || item.postId"
+                :key="item.postId || item.id"
                 :label="item.postName"
-                :value="item.id || item.postId"
+                :value="item.postId || item.id"
               />
             </el-select>
           </el-form-item>
@@ -264,7 +264,7 @@ onMounted(() => {
   loadRoleList();
 });
 
-/** 打开弹窗：用入职申请行数据带入申请ID、部门、职位ID、昵称、邮箱 */
+/** 打开弹窗：用入职申请行数据带入申请ID、部门、职位ID、昵称、邮箱，岗位回显列表中的「入职岗位」 */
 async function open(row) {
   resetForm();
   await nextTick();
@@ -274,7 +274,6 @@ async function open(row) {
   form.positionId = row?.positionId ?? "";
   form.userName = "";
   form.password = "";
-  form.postId = "";
   form.roleIds = [];
   form.nickName = row?.name || "";
   form.email = row?.email || "";
@@ -282,9 +281,19 @@ async function open(row) {
   form.userType = "1";
   form.entryTime = null;
 
-  formRef.value?.clearValidate();
+  // 岗位/角色下拉先加载，el-select 需要 option 就绪才能回显名称
   await Promise.all([forceLoadPostList(), forceLoadRoleList()]);
 
+  // 岗位回显列表中的「入职岗位」：优先按 positionId 匹配，否则按 positionTitle 岗位名称反查
+  const posOpt = postOptions.value.find(
+    (item) =>
+      (row?.positionId != null &&
+        String(item.postId || item.id) === String(row.positionId)) ||
+      (row?.positionTitle && item.postName === row.positionTitle)
+  );
+  form.postId = posOpt ? posOpt.postId || posOpt.id : "";
+
+  formRef.value?.clearValidate();
   visible.value = true;
   await nextTick();
   form.userName = "";

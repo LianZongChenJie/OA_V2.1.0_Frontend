@@ -9,10 +9,10 @@ export function getPageList(query) {
   })
 }
 
-// 入职申请详情
+// 入职申请详情（后端路由前缀 /personnel/entry）
 export function getDetail(id) {
   return request({
-    url: '/personnel/onboarding/detail/' + id,
+    url: '/personnel/entry/detail/' + id,
     method: 'get'
   })
 }
