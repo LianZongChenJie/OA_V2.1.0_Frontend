@@ -161,7 +161,11 @@ function handleOpenLink() {
       params[key] = value;
     });
   }
-  proxy.$tab.openPage("相关链接", path, params);
+  // tab 标题取目标路由的真实菜单名（如"销售合同"），而非写死的"相关链接"；
+  // 路由由后端菜单动态注入，取不到时回退到"相关链接"
+  const resolved = proxy.$router.resolve({ path });
+  const title = resolved?.meta?.title || "相关链接";
+  proxy.$tab.openPage(title, path, params);
 }
 
 // 收件箱不需要编辑和新增

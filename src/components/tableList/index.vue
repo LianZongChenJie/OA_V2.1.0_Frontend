@@ -69,19 +69,23 @@
         <el-table-column
           v-for="column in processedColumns"
           :key="column.fieldName"
-          :prop="column.fieldName"
+          :type="column.type"
+          :prop="column.type === 'index' ? undefined : column.fieldName"
           :label="column.label"
           :width="column.width"
           :min-width="column.minWidth"
           :fixed="column.fixed"
           :align="column.align || 'left'"
           :sortable="column.sortable"
+          :show-overflow-tooltip="showOverflowTooltip"
+          :index="column.type === 'index' ? indexMethod : undefined"
         >
-          <template #default="{ row }">
+          <template v-if="column.type !== 'index'" #default="{ row, $index }">
             <slot
               :name="column.fieldName"
               :row="row"
               :value="row[column.fieldName]"
+              :index="$index"
             >
               {{ formatValue(row[column.fieldName], column.format) }}
             </slot>
@@ -324,6 +328,14 @@ const props = defineProps({
   rowClassName: {
     type: Function,
     default: null,
+  },
+  /** 单元格文案超出宽度时是否省略显示并在 hover 时展示全部
+   * @type {Boolean}
+   * @description 默认开启，所有数据列统一采用超出省略 + hover 展示全文的风格；可传 false 关闭
+   */
+  showOverflowTooltip: {
+    type: Boolean,
+    default: true,
   },
 });
 
@@ -745,6 +757,14 @@ const resetSearch = () => {
     currentPage.value = 1;
     fetchRemoteData();
   }
+};
+
+/**
+ * 序号列索引方法：从 1 开始，翻页后按页码递增
+ * @param {number} index - 当前页内的行索引（从 0 开始）
+ */
+const indexMethod = (index) => {
+  return (currentPage.value - 1) * currentPageSize.value + index + 1;
 };
 
 /**

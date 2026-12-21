@@ -2,6 +2,7 @@ export const columns = [
   {
     fieldName: 'id',
     label: '序号',
+    type: 'index',
     width: 80,
     minWidth: 80,
     align: 'center',

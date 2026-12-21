@@ -9,14 +9,16 @@
       ref="tableList"
       :row-class-name="getRowClassName"
     >
+      <!-- 后端直接返回可渲染的中文字符串（是/否/待定），无需字典转换 -->
       <template #isTenderSubmitted="{ row }">
-        <dict-tag :options="s_f_c" :value="row.isTenderSubmitted" />
+        {{ row.isTenderSubmitted }}
       </template>
+      <!-- 后端直接返回可渲染的中文字符串（是/否），无需字典转换 -->
       <template #isDepositPaid="{ row }">
-        <dict-tag :options="s_f_c" :value="row.isDepositPaid" />
+        {{ row.isDepositPaid }}
       </template>
       <template #isDepositRefunded="{ row }">
-        <dict-tag :options="s_f_c" :value="row.isDepositRefunded" />
+        {{ row.isDepositRefunded }}
       </template>
       <template #bidResult="{ row }">
         <dict-tag :options="bid_result" :value="row.bidResult" />

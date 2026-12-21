@@ -163,7 +163,7 @@
         </el-col>
       </el-row>
 
-      <!-- 第六行：是否投标 + 排序 -->
+      <!-- 第六行：是否投标 -->
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="是否投标" prop="isTenderSubmitted">
@@ -175,19 +175,8 @@
               >
                 {{ dict.label }}
               </el-radio>
+              <el-radio label="待定">待定</el-radio>
             </el-radio-group>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="排序" prop="sort">
-            <el-input-number
-              v-model="form.sort"
-              :min="0"
-              :precision="0"
-              placeholder="请输入排序"
-              :disabled="isView"
-              style="width: 100%"
-            />
           </el-form-item>
         </el-col>
       </el-row>
@@ -199,11 +188,10 @@
             <el-input
               v-model="form.remark"
               type="textarea"
-              :rows="3"
+              :rows="6"
               placeholder="请输入备注信息"
               :disabled="isView"
-              maxlength="500"
-              show-word-limit
+              resize="vertical"
             />
           </el-form-item>
         </el-col>
@@ -211,12 +199,15 @@
 
       <!-- 未投原因（单独一行，当是否投标为否时显示） -->
       <el-row :gutter="20" v-if="form.isTenderSubmitted === '否'">
-        <el-col :span="12">
+        <el-col :span="24">
           <el-form-item label="未投原因" prop="nonTenderReason">
             <el-input
               v-model="form.nonTenderReason"
+              type="textarea"
+              :rows="4"
               placeholder="请输入未投原因"
               :disabled="isView"
+              resize="vertical"
             />
           </el-form-item>
         </el-col>
@@ -244,8 +235,8 @@
         </el-row>
       </template>
 
-      <!-- 投标信息 - 只在是否投标为是时显示 -->
-      <template v-if="form.isTenderSubmitted === '是'">
+      <!-- 投标信息 - 是否投标为"是"或"待定"时显示（与"是"逻辑相同） -->
+      <template v-if="form.isTenderSubmitted === '是' || form.isTenderSubmitted === '待定'">
         <!-- 标书款信息 -->
         <div class="section-title">投标信息 - 标书</div>
         <el-row :gutter="20">
@@ -517,14 +508,8 @@ const rules = {
     { required: true, message: "请输入客户名称", trigger: "blur" },
   ],
   projectName: [{ required: true, message: "请输入项目名称", trigger: "blur" }],
-  tenderAgency: [
-    { required: true, message: "请输入招标机构", trigger: "blur" },
-  ],
   projectCycleNum: [
     { required: true, message: "请输入项目周期", trigger: "blur" },
-  ],
-  budgetAmount: [
-    { required: true, message: "请输入预算金额", trigger: "blur" },
   ],
   bidOpeningDate: [
     { required: true, message: "请选择开标日期", trigger: "change" },
@@ -537,9 +522,6 @@ const rules = {
   ],
   isDepositPaid: [
     { required: true, message: "请选择是否缴纳保证金", trigger: "change" },
-  ],
-  remark: [
-    { max: 500, message: "备注不能超过500个字符", trigger: "blur" }
   ],
 };
 

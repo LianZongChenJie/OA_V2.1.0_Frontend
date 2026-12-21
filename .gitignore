@@ -13,6 +13,8 @@ dist
 dist-ssr
 coverage
 *.local
+docs
+
 
 # Editor directories and files
 .vscode
@@ -46,4 +48,3 @@ playwright-report/
 tmp/
 
 # 文档
-docs

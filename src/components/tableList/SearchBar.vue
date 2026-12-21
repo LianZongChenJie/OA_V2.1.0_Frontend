@@ -470,7 +470,8 @@ const hasMoreDataByColumn = (column) => {
 
 .search-conditions {
   display: grid;
-  grid-template-columns: repeat(4, 1fr); /* 4列，每列等宽 */
+  /* 强制各列等宽，避免被日期范围等控件的固有最小宽度撑宽 */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px; /* 元素之间的间距 */
 }
 
@@ -494,9 +495,27 @@ const hasMoreDataByColumn = (column) => {
   margin-bottom: 8px;
 }
 
+/* Element Plus inline 表单默认给每个 item 加 margin-right（32px），但最后一个为 0。
+   grid 布局下这会让最后一个 item 比其他项宽一截。
+   这里给最后一项补上相同的右边距，保持所有项宽度一致，风格与其他页面统一。 */
+.search-conditions :deep(.el-form-item:last-child) {
+  margin-right: 32px;
+}
+
 .search-bar :deep(.el-form-item__label) {
   padding-bottom: 4px;
   line-height: 1.5;
+}
+
+/* 统一筛选控件宽度：让所有控件撑满所在栅格列，避免个别控件显示为默认宽度 */
+.search-bar :deep(.el-form-item__content) {
+  min-width: 0;
+}
+.search-bar :deep(.el-form-item__content > .el-input),
+.search-bar :deep(.el-form-item__content > .el-select),
+.search-bar :deep(.el-form-item__content > .el-range-editor) {
+  width: 100%;
+  min-width: 0;
 }
 
 .number-range {

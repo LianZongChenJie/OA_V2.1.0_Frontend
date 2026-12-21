@@ -32,7 +32,7 @@
 </template>
 <script setup>
 import { reactive, ref, getCurrentInstance, watch, nextTick } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import TableList from "@/components/tableList/index.vue";
 import { getPageList, getDetail, del } from "@/api/financial/invoiceMsg";
 import { columns, getHeaderButs, getOperationColumn } from "./config/colums";
@@ -60,6 +60,7 @@ const { invoice_type, check_status, open_status, enter_status } = proxy.useDict(
 );
 
 const route = useRoute();
+const router = useRouter();
 const tableList = ref(null);
 const addDialogRef = ref(null);
 
@@ -109,6 +110,14 @@ async function openDetailById(id) {
   const res = await getDetail(id);
   if (res) {
     addDialogRef.value?.openView(res.data || res);
+    // id 一次性消费：弹窗打开后从 URL 移除 id，避免切走 tab 再切回时重复弹窗。
+    // replace 只改 query、path 不变，AppMain 的 :key="route.path" 不会重建组件；
+    // watch(route.query.id) 会再跑一次，但此时 id 为空，if(id) 挡住不会重复拉详情。
+    if (route.query.id) {
+      const query = { ...route.query };
+      delete query.id;
+      router.replace({ path: route.path, query }).catch(() => {});
+    }
   }
 }
 

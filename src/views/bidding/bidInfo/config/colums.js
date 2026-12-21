@@ -5,6 +5,7 @@ export const columns = [
   {
     fieldName: 'id',
     label: '序号',
+    type: 'index',
     width: 80,
     minWidth: 80,
     align: 'center',
@@ -70,7 +71,13 @@ export const columns = [
     label: '招标机构',
     width: 150,
     minWidth: 120,
-
+    searchable: {
+      type: 'input',
+      fieldName: 'tenderAgency',
+      placeholder: '请输入招标机构',
+      label: '招标机构',
+      order: 6,
+    },
   },
   {
     fieldName: 'projectCycle',
@@ -131,10 +138,15 @@ export const columns = [
     dict: 's_f_c',
     searchable: {
       type: 'select',
-      dictKey: 's_f_c',
       fieldName: 'isTenderSubmitted',
       placeholder: '请选择是否投标',
       label: '是否投标',
+      // 固定选项：字典 s_f_c 无"待定"，改为写死以保持与弹窗存储值（中文）一致
+      options: [
+        { label: '是', value: '是' },
+        { label: '否', value: '否' },
+        { label: '待定', value: '待定' },
+      ],
       order: 4,
     },
   },
@@ -231,23 +243,6 @@ export const columns = [
     width: 180,
     minWidth: 160,
     formatter: (row) => formatDate(row.updateTime),
-  },
-  // 排序条件（仅搜索栏显示，不在表格中展示）
-  {
-    fieldName: 'sortOrder',
-    label: '排序',
-    searchableOnly: true,
-    searchable: {
-      type: 'select',
-      fieldName: 'orderDirection',
-      placeholder: '请选择排序',
-      label: '排序',
-      options: [
-        { label: '正序', value: 'asc' },
-        { label: '倒序', value: 'desc' },
-      ],
-      order: 6,
-    },
   },
 ];
 
