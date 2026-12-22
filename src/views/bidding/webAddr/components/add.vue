@@ -48,10 +48,10 @@
         />
       </el-form-item>
 
-      <el-form-item label="是否有UK" prop="hasUk">
+      <el-form-item label="是否有CA" prop="hasUk">
         <el-select
           v-model="form.hasUk"
-          placeholder="请选择是否有UK"
+          placeholder="请选择是否有CA"
           :disabled="isView"
           style="width: 100%"
           clearable
@@ -147,7 +147,7 @@ const rules = {
   websiteUrl: [{ required: true, message: "请输入网址", trigger: "blur" }],
   username: [{ required: true, message: "请输入用户名", trigger: "blur" }],
   password: [{ required: true, message: "请输入密码", trigger: "blur" }],
-  hasUk: [{ required: true, message: "请选择是否有UK", trigger: "change" }],
+  hasUk: [{ required: true, message: "请选择是否有CA", trigger: "change" }],
 };
 
 /** 表单重置 */
