@@ -174,11 +174,11 @@ export const getHeaderButs = (onAdd, onExport) => [
  * checkStatus: 0待提交审批(草稿) 1审核中 2审核通过 3审核不通过 4撤销审核
  * 注意：0 为新增后尚未提交审批的草稿态，没有审批人、无可撤销，只有详情(提交审批)/删除；
  *       提交审批后进入 1 审核中，才出现审批/撤销。
- * @param handlers { onView, onApprove, onEntry, onRevoke, onDelete }
+ * @param handlers { onView, onEntry, onRevoke, onDelete }
  * @param getUserId 函数，返回当前登录用户 id（保持响应式）
  */
 export const getOperationColumn = (handlers = {}, getUserId) => {
-  const { onView, onApprove, onEntry, onRevoke, onDelete } = handlers;
+  const { onView, onEntry, onRevoke, onDelete } = handlers;
   const status = (row) => Number(row?.checkStatus);
   // 入职状态：0 未入职 / 1 已入职（列表插槽同此取值）
   const isOnboarded = (row) => Number(row?.confirmStatus) === 1;
@@ -190,11 +190,6 @@ export const getOperationColumn = (handlers = {}, getUserId) => {
     String(row.adminId) === String(currentUserId());
   // 是否超管：项目约定 roles 含 "admin"，auth.hasRole("admin") 即判断该角色
   const isSuperAdmin = () => auth.hasRole("admin");
-  // 是否为当前审批人（checkUids 为逗号拼接的 ID 串）
-  const isCurrentApprover = (row) =>
-    (String(row?.checkUids || "").split(",") || []).includes(
-      String(currentUserId())
-    );
 
   return {
     label: "操作",
@@ -212,15 +207,6 @@ export const getOperationColumn = (handlers = {}, getUserId) => {
         icon: "eye-open",
         isShow: () => true,
         onClick: (row) => onView?.(row),
-      },
-      {
-        // 审批：仅审核中(1)，且当前登录人是审批人；待提交(0)尚未进入流程，无可审批
-        label: "审批",
-        type: "warning",
-        size: "small",
-        icon: "edit",
-        isShow: (row) => status(row) === 1 && isCurrentApprover(row),
-        onClick: (row) => onApprove?.(row),
       },
       {
         // 撤销：仅审核中(1)且本人申请；待提交(0)还没进入审批流程，无可撤销

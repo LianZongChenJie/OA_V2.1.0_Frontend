@@ -32,8 +32,8 @@
         />
       </template>
 
-      <!-- 审批意见（审批模式） -->
-      <template v-if="isApproveMode">
+      <!-- 审批意见（审批模式，或详情模式下当前审批人） -->
+      <template v-if="isApproveMode || canApprove">
         <div class="form-section-title">审批操作</div>
         <el-form-item label="审批意见" prop="approveRemark" label-width="120px">
           <el-input
@@ -48,7 +48,7 @@
 
     <template #footer>
       <div class="dialog-footer">
-        <template v-if="isApproveMode">
+        <template v-if="isApproveMode || canApprove">
           <el-button type="success" @click="handleApprove(1)">
             通过
           </el-button>
@@ -106,6 +106,17 @@ const isAddMode = computed(() => mode.value === "add");
 const isViewMode = computed(() => mode.value === "view");
 const isApproveMode = computed(() => mode.value === "approve");
 const readonly = computed(() => mode.value !== "add");
+
+// 详情模式下也可直接审批：审核中(1) 且当前登录人是审批人（checkUids 为逗号拼接的 ID 串）。
+// 列表审批按钮已移除，通过/驳回统一收口到详情弹窗。
+const canApprove = computed(
+  () =>
+    isViewMode.value &&
+    Number(currentData.value?.checkStatus) === 1 &&
+    (String(currentData.value?.checkUids || "").split(",") || []).includes(
+      String(userStore.id)
+    )
+);
 
 const dialogTitle = computed(() => {
   if (mode.value === "add") return "新增入职申请";

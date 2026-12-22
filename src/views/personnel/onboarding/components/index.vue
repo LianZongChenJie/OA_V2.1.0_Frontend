@@ -70,11 +70,6 @@ function handleView(row) {
   dialogRef.value.openView(row);
 }
 
-/** 审批按钮操作（列表接口已返回完整字段，直接使用行数据） */
-function handleApprove(row) {
-  dialogRef.value.openApprove(row);
-}
-
 /** 确认入职按钮操作 */
 function handleEntry(row) {
   entryDialogRef.value.open(row);
@@ -164,7 +159,6 @@ const headerButs = allHeaderButs.filter((btn) => btn.isShow?.() !== false);
 const operationColumn = getOperationColumn(
   {
     onView: handleView,
-    onApprove: handleApprove,
     onEntry: handleEntry,
     onRevoke: handleRevoke,
     onDelete: handleDelete,
