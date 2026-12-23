@@ -326,6 +326,7 @@ import { listUser } from "@/api/system/user.js";
 import { getPageList as getEnterprisePageList } from "@/api/base/common/businessEntity/index.js";
 import { getPageList as getClassifyPageList } from "@/api/base/contract/classify/index.js";
 import DeptCascader from "@/components/DeptCascader/index.vue";
+import { fetchGeneratedCode } from "@/utils/docNumber";
 
 const { proxy } = getCurrentInstance();
 const { procurement_contract_types } = proxy.useDict(
@@ -557,11 +558,23 @@ onMounted(() => {
 });
 
 // 暴露方法给父组件
+// 文号生成参数：按文号规则名称 title 匹配
+const DOC_NUMBER_PARAMS = {
+  title: "采购合同",
+};
+
+/** 新增时按文号规则默认生成合同编号 */
+async function generateCode() {
+  const code = await fetchGeneratedCode(DOC_NUMBER_PARAMS);
+  if (code) form.code = code;
+}
+
 defineExpose({
   formRef,
   resetForm,
   setFormData,
   getFormData,
+  generateCode,
   form,
 });
 </script>

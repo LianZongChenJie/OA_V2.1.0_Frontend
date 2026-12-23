@@ -286,6 +286,7 @@ import { getPageList as getUnitList } from "@/api/base/administration/assetUnit/
 import { listUser } from "@/api/system/user";
 import { getDicts } from "@/api/system/dict/data.js";
 import DeptCascader from "@/components/DeptCascader/index.vue";
+import { fetchGeneratedCode } from "@/utils/docNumber";
 
 const { proxy } = getCurrentInstance();
 
@@ -426,9 +427,21 @@ function handleClose() {
 }
 
 /** 显示弹窗 - 新增模式 */
+// 文号生成参数：按文号规则名称 title 匹配
+const DOC_NUMBER_PARAMS = {
+  title: "资产管理",
+};
+
+/** 新增时按文号规则默认生成资产编码 */
+async function generateCode() {
+  const code = await fetchGeneratedCode(DOC_NUMBER_PARAMS);
+  if (code) form.code = code;
+}
+
 function open() {
   reset();
   dialogVisible.value = true;
+  generateCode();
 }
 
 /** 显示弹窗 - 编辑模式 */

@@ -33,7 +33,7 @@
       </el-col>
       <el-col :span="12">
         <el-form-item label="身份证号" prop="idcard">
-          <el-input v-model="form.idcard" :disabled="readonly" placeholder="请输入18位身份证号" maxlength="18" />
+          <el-input v-model="form.idcard" :disabled="readonly" placeholder="请输入18位身份证号" maxlength="18" @input="handleIdcardInput" />
         </el-form-item>
       </el-col>
     </el-row>
@@ -173,6 +173,7 @@ import { ref, reactive, nextTick, onMounted, getCurrentInstance } from "vue";
 import CityCascader from "@/components/CityCascader/index.vue";
 import DeptCascader from "@/components/DeptCascader/index.vue";
 import { listPost } from "@/api/system/post.js";
+import { getThreeList } from "@/api/base/common/division";
 
 const props = defineProps({
   readonly: {
@@ -281,6 +282,34 @@ function handleCityChange(cityName) {
   form.cityId = val && val.length > 0 ? val.join(",") : "";
 }
 
+/**
+ * 按城市名称文本（省,市,区，逗号分隔）逐级反查对应的区域 ID 数组。
+ * 后端入职表不存 cityId，只存城市名称 nativePlace，编辑回显级联时据此反查。
+ * 每级用 getThreeList({pid}) 拉取子级，按 name 精确匹配，匹配不到即停止。
+ */
+async function resolveCityIdsByNames(cityText) {
+  const names = String(cityText || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (names.length === 0) return [];
+  const ids = [];
+  let pid = 0;
+  for (let i = 0; i < names.length; i++) {
+    try {
+      const res = await getThreeList({ pid });
+      const list = res?.data || res?.rows || [];
+      const matched = list.find((item) => item.name === names[i]);
+      if (!matched) break;
+      ids.push(matched.id);
+      pid = matched.id;
+    } catch (e) {
+      break;
+    }
+  }
+  return ids;
+}
+
 /** 由出生日期折算年龄 */
 function calcAge(birthday) {
   if (!birthday) return undefined;
@@ -293,6 +322,48 @@ function calcAge(birthday) {
     age -= 1;
   }
   return age >= 0 && age <= 120 ? age : undefined;
+}
+
+/**
+ * 身份证号变动时自动折算年龄回填。
+ * 二代身份证 18 位：第 7-14 位(下标 6-13)为出生日期 YYYYMMDD。
+ * 满 18 位且出生日期合法时，回填 form.age 与 form.birthday；
+ * 身份证被清空或位数不足时同步清空，避免残留旧值。
+ */
+function handleIdcardInput(val) {
+  const idcard = String(val || "").trim();
+  if (idcard.length !== 18) {
+    form.age = undefined;
+    form.birthday = "";
+    return;
+  }
+  const birthStr = idcard.slice(6, 14); // YYYYMMDD
+  if (!/^\d{8}$/.test(birthStr)) {
+    form.age = undefined;
+    form.birthday = "";
+    return;
+  }
+  const y = birthStr.slice(0, 4);
+  const m = birthStr.slice(4, 6);
+  const d = birthStr.slice(6, 8);
+  const birthday = `${y}-${m}-${d}`;
+  // 校验真实日期（排除 19900230 这类非法日期）
+  const birth = new Date(`${y}/${m}/${d}`);
+  if (
+    isNaN(birth.getTime()) ||
+    birth.getFullYear() !== Number(y) ||
+    birth.getMonth() + 1 !== Number(m) ||
+    birth.getDate() !== Number(d)
+  ) {
+    form.age = undefined;
+    form.birthday = "";
+    return;
+  }
+  const age = calcAge(birthday);
+  form.birthday = birthday;
+  form.age = age;
+  // 回填后清除年龄必填项的校验残留
+  if (age !== undefined) nextTick(() => formRef.value?.clearValidate(["age"]));
 }
 
 /** 重置表单 */
@@ -332,11 +403,25 @@ function setFormData(data) {
   // 城市：优先用 city，兼容旧数据由 nativePlace 还原；年龄：优先用后端 age，兼容旧数据由 birthday 折算
   form.city = data.city || data.nativePlace || "";
   form.age = data.age !== undefined && data.age !== null ? data.age : calcAge(data.birthday);
-  // 城市级联回显：仅在后端返回 cityId 时设置（列表接口通常不带，详情仅展示城市名称文本）
+  // 城市级联回显（编辑/详情只读态用的是文本，此处主要服务编辑弹窗）
+  // 优先用 cityId；后端入职表不存 cityId 时，按城市名称文本逐级反查 ID
   if (data.cityId) {
     const idArray = String(data.cityId).split(",").map(Number);
     cityCascaderValue.value = idArray;
-    nextTick(() => cascaderRef.value?.setPendingCityId?.(idArray));
+    nextTick(() => {
+      cascaderRef.value?.setPendingCityId?.(idArray);
+      cascaderRef.value?.handleOpened?.();
+    });
+  } else if (!props.readonly && form.city) {
+    // 只读弹窗用文本展示城市，无需级联；编辑弹窗需按名称反查 ID 才能回显
+    resolveCityIdsByNames(form.city).then((idArray) => {
+      if (!idArray.length) return;
+      cityCascaderValue.value = idArray;
+      nextTick(() => {
+        cascaderRef.value?.setPendingCityId?.(idArray);
+        cascaderRef.value?.handleOpened?.();
+      });
+    });
   }
   // 回显后清除校验残留，避免详情/审批弹窗打开瞬间出现必填项标红
   nextTick(() => formRef.value?.clearValidate());

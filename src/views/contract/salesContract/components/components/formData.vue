@@ -342,6 +342,7 @@ import { getPageList as getClassifyPageList } from "@/api/base/contract/classify
 import DeptCascader from "@/components/DeptCascader/index.vue";
 import UploadAttachmentList from "@/components/UploadAttachmentList/index.vue";
 import { downloadFile } from "@/utils/download";
+import { fetchGeneratedCode } from "@/utils/docNumber";
 
 const { proxy } = getCurrentInstance();
 const { seal_contract_types } = proxy.useDict("seal_contract_types");
@@ -597,11 +598,23 @@ onMounted(() => {
 });
 
 // 暴露方法给父组件
+// 文号生成参数：按文号规则名称 title 匹配
+const DOC_NUMBER_PARAMS = {
+  title: "销售合同",
+};
+
+/** 新增时按文号规则默认生成合同编号 */
+async function generateCode() {
+  const code = await fetchGeneratedCode(DOC_NUMBER_PARAMS);
+  if (code) form.code = code;
+}
+
 defineExpose({
   formRef,
   resetForm,
   setFormData,
   getFormData,
+  generateCode,
   form,
 });
 </script>

@@ -188,6 +188,7 @@
 import { ref, reactive, onMounted, getCurrentInstance } from "vue";
 import { listUser } from "@/api/system/user.js";
 import useUserStore from "@/store/modules/user";
+import { fetchGeneratedCode } from "@/utils/docNumber";
 
 const userStore = useUserStore();
 
@@ -301,11 +302,23 @@ function getUserList() {
   });
 }
 
+// 文号生成参数：按文号规则名称 title 匹配
+const DOC_NUMBER_PARAMS = {
+  title: "公文管理",
+};
+
+/** 新增时按文号规则默认生成公文编号 */
+async function generateCode() {
+  const code = await fetchGeneratedCode(DOC_NUMBER_PARAMS);
+  if (code) form.code = code;
+}
+
 defineExpose({
   formRef,
   resetForm,
   setFormData,
   getSubmitData,
+  generateCode,
   form,
 });
 

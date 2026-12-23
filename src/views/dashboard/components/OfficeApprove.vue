@@ -122,9 +122,7 @@ export default {
           icon: User,
           color: "#13c2c2",
           items: [
-            // 入职申请没有独立菜单（/personnel/resume 是简历菜单），任何账号点击都提示无权限
-            // 二期迭代添加路由后，把 path 填上即可
-            { name: "入职", path: "" },
+            { name: "入职", path: "/personnel/onboarding" },
             { name: "离职", path: "/personnel/resignation" },
             { name: "人事调动", path: "/personnel/transfer" },
           ],

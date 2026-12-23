@@ -10,8 +10,8 @@
     <div>
       <FormData ref="formDataRef" :readonly="readonly" />
 
-      <!-- 审批流程信息：仅待提交状态展示（详情中选流程提交审批）；其他阶段详情/审批不展示 -->
-      <template v-if="!isAddMode && currentData">
+      <!-- 审批流程信息：仅待提交状态展示（详情中选流程提交审批）；新增/编辑模式不展示 -->
+      <template v-if="!isAddMode && !isEditMode && currentData">
         <template v-if="canSubmitCheck">
           <div class="form-section-title">审批流程信息</div>
           <div class="approval-flow-wrapper">
@@ -64,11 +64,11 @@
         <el-button v-if="canRevoke" type="warning" @click="handleRevoke">
           撤销
         </el-button>
-        <el-button v-if="isAddMode" type="primary" @click="handleSubmit">
+        <el-button v-if="isAddMode || isEditMode" type="primary" @click="handleSubmit">
           确 定
         </el-button>
         <el-button @click="dialogVisible = false">
-          {{ isAddMode ? "取 消" : "关 闭" }}
+          {{ isAddMode || isEditMode ? "取 消" : "关 闭" }}
         </el-button>
       </div>
     </template>
@@ -77,7 +77,7 @@
 
 <script setup name="OnboardingDialog">
 import { ref, computed, nextTick, getCurrentInstance } from "vue";
-import { add } from "@/api/personnel/onboarding";
+import { add, edit } from "@/api/personnel/onboarding";
 import FormData from "./formData.vue";
 import ApprovalFlow from "@/components/ApprovalFlow/index.vue";
 import RecordSteps from "@/components/RecordSteps/index.vue";
@@ -99,13 +99,14 @@ const approveRemark = ref("");
 const approvalRecords = ref([]);
 const approvalProgress = ref("");
 
-// 模式: add | view | approve
+// 模式: add | edit | view | approve
 const mode = ref("add");
 
 const isAddMode = computed(() => mode.value === "add");
+const isEditMode = computed(() => mode.value === "edit");
 const isViewMode = computed(() => mode.value === "view");
 const isApproveMode = computed(() => mode.value === "approve");
-const readonly = computed(() => mode.value !== "add");
+const readonly = computed(() => mode.value !== "add" && mode.value !== "edit");
 
 // 详情模式下也可直接审批：审核中(1) 且当前登录人是审批人（checkUids 为逗号拼接的 ID 串）。
 // 列表审批按钮已移除，通过/驳回统一收口到详情弹窗。
@@ -120,6 +121,7 @@ const canApprove = computed(
 
 const dialogTitle = computed(() => {
   if (mode.value === "add") return "新增入职申请";
+  if (mode.value === "edit") return "编辑入职申请";
   if (mode.value === "approve") return "审批入职申请";
   return "入职申请详情";
 });
@@ -259,6 +261,17 @@ function open() {
   });
 }
 
+/** 打开弹窗 - 编辑模式（仅未提交审批的草稿态可编辑） */
+function openEdit(data) {
+  mode.value = "edit";
+  currentData.value = data;
+  dialogVisible.value = true;
+  nextTick(() => {
+    formDataRef.value?.resetForm();
+    formDataRef.value?.setFormData(data);
+  });
+}
+
 /** 打开弹窗 - 详情模式 */
 function openView(data) {
   mode.value = "view";
@@ -325,17 +338,21 @@ function buildSubmitData(f) {
   };
 }
 
-/** 新增：只调用 add 保存申请，不进入审批流程（审批流程在详情中继续） */
+/** 新增/编辑：只保存申请，不进入审批流程（审批流程在详情中继续） */
 function handleSubmit() {
   formDataRef.value?.formRef.validate((valid) => {
     if (!valid) return;
 
-    const submitData = buildSubmitData(formDataRef.value?.getFormData());
+    const raw = formDataRef.value?.getFormData();
+    const submitData = buildSubmitData(raw);
+    const editing = isEditMode.value;
+    // 编辑需带主键 id
+    if (editing) submitData.id = raw.id === undefined || raw.id === null ? "" : String(raw.id);
     proxy.$modal
-      .confirm("确认新增该入职申请吗？")
-      .then(() => add(submitData))
+      .confirm(editing ? "确认修改该入职申请吗？" : "确认新增该入职申请吗？")
+      .then(() => (editing ? edit(submitData) : add(submitData)))
       .then(() => {
-        proxy.$modal.msgSuccess("新增成功");
+        proxy.$modal.msgSuccess(editing ? "修改成功" : "新增成功");
         dialogVisible.value = false;
         emit("success");
       })
@@ -432,6 +449,7 @@ function handleRevoke() {
 
 defineExpose({
   open,
+  openEdit,
   openView,
   openApprove,
 });

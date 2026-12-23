@@ -180,6 +180,7 @@
 import { ref, reactive, computed, getCurrentInstance, onMounted } from "vue";
 import { addProduct, updateProduct } from "@/api/base/contract/product/index.js";
 import { getTree } from "@/api/base/contract/productClassify";
+import { fetchGeneratedCode } from "@/utils/docNumber";
 
 const { proxy } = getCurrentInstance();
 
@@ -261,9 +262,21 @@ function handleClose() {
 }
 
 /** 显示弹窗 - 新增模式 */
+// 文号生成参数：按文号规则名称 title 匹配，具体规则名称后续提供
+const DOC_NUMBER_PARAMS = {
+  title: "",
+};
+
+/** 新增时按文号规则默认生成产品编码 */
+async function generateCode() {
+  const code = await fetchGeneratedCode(DOC_NUMBER_PARAMS);
+  if (code) form.code = code;
+}
+
 function open() {
   reset();
   dialogVisible.value = true;
+  generateCode();
 }
 
 /** 显示弹窗 - 编辑模式 */

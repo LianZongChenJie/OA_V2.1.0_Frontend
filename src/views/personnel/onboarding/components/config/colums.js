@@ -174,11 +174,11 @@ export const getHeaderButs = (onAdd, onExport) => [
  * checkStatus: 0待提交审批(草稿) 1审核中 2审核通过 3审核不通过 4撤销审核
  * 注意：0 为新增后尚未提交审批的草稿态，没有审批人、无可撤销，只有详情(提交审批)/删除；
  *       提交审批后进入 1 审核中，才出现审批/撤销。
- * @param handlers { onView, onEntry, onRevoke, onDelete }
+ * @param handlers { onEdit, onView, onEntry, onRevoke, onDelete }
  * @param getUserId 函数，返回当前登录用户 id（保持响应式）
  */
 export const getOperationColumn = (handlers = {}, getUserId) => {
-  const { onView, onEntry, onRevoke, onDelete } = handlers;
+  const { onEdit, onView, onEntry, onRevoke, onDelete } = handlers;
   const status = (row) => Number(row?.checkStatus);
   // 入职状态：0 未入职 / 1 已入职（列表插槽同此取值）
   const isOnboarded = (row) => Number(row?.confirmStatus) === 1;
@@ -199,6 +199,15 @@ export const getOperationColumn = (handlers = {}, getUserId) => {
     fixed: "right",
     show: true,
     actions: [
+      {
+        // 编辑：仅待提交审批(0)草稿态且本人申请；提交审批后不可再编辑
+        label: "编辑",
+        type: "warning",
+        size: "small",
+        icon: "edit",
+        isShow: (row) => status(row) === 0 && isMine(row),
+        onClick: (row) => onEdit?.(row),
+      },
       {
         // 详情：所有行
         label: "详情",

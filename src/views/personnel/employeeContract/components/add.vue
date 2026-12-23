@@ -227,6 +227,7 @@ import { getPageList } from '@/api/base/common/businessEntity/index.js';
 import { addDeptChange, updateDeptChange } from "@/api/personnel/employeeContract/index.js";
 import UploadAttachmentList from "@/components/UploadAttachmentList/index.vue";
 import { downloadFile } from "@/utils/download";
+import { fetchGeneratedCode } from "@/utils/docNumber";
 
 const emit = defineEmits(["success"]);
 
@@ -482,6 +483,17 @@ function handleClose() {
   reset();
 }
 
+// 文号生成参数：按文号规则名称 title 匹配
+const DOC_NUMBER_PARAMS = {
+  title: '员工合同',
+};
+
+/** 新增时按文号规则默认生成合同编号 */
+async function generateCode() {
+  const code = await fetchGeneratedCode(DOC_NUMBER_PARAMS);
+  if (code) form.code = code;
+}
+
 // 新增时 cate 传数字或字符串
 function open(category) {
   reset();
@@ -491,6 +503,7 @@ function open(category) {
     form.cate = category;
   }
   dialogVisible.value = true;
+  generateCode();
 }
 
 function openEdit(data) {

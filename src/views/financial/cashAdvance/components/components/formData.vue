@@ -141,6 +141,7 @@
 import { ref, reactive, getCurrentInstance, onMounted } from "vue";
 import { getPageList as getEnterprisePageList } from "@/api/base/common/businessEntity/index.js";
 import useUserStore from "@/store/modules/user";
+import { fetchGeneratedCode } from "@/utils/docNumber";
 
 const { proxy } = getCurrentInstance();
 const { cash_advance_types } = proxy.useDict("cash_advance_types");
@@ -249,11 +250,23 @@ onMounted(() => {
 });
 
 // 暴露方法给父组件
+// 文号生成参数：按文号规则名称 title 匹配
+const DOC_NUMBER_PARAMS = {
+  title: "借支管理",
+};
+
+/** 新增时按文号规则默认生成借支编号 */
+async function generateCode() {
+  const code = await fetchGeneratedCode(DOC_NUMBER_PARAMS);
+  if (code) form.code = code;
+}
+
 defineExpose({
   formRef,
   resetForm,
   setFormData,
   getFormData,
+  generateCode,
   form,
 });
 </script>

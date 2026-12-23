@@ -43,8 +43,8 @@ export function confirmEntry(data) {
 // 修改入职申请
 export function edit(data) {
   return request({
-    url: '/personnel/onboarding/update',
-    method: 'post',
+    url: '/personnel/entry/update',
+    method: 'put',
     data: data
   })
 }

@@ -65,6 +65,19 @@ function handleAdd() {
   dialogRef.value.open();
 }
 
+/** 编辑按钮操作（仅未提交审批的草稿态）
+ *  先拉完整详情再回填：列表行数据不含 nativePlace(城市名称)，
+ *  编辑弹窗需据此反查级联城市 ID，直接用 row 会导致城市无法回显。 */
+async function handleEdit(row) {
+  try {
+    const res = await getDetail(row.id);
+    dialogRef.value.openEdit(res?.data || res);
+  } catch (e) {
+    // 详情接口异常时退化为用行数据打开，保证编辑入口可用
+    dialogRef.value.openEdit(row);
+  }
+}
+
 /** 查看按钮操作（列表接口已返回完整字段，直接使用行数据） */
 function handleView(row) {
   dialogRef.value.openView(row);
@@ -158,6 +171,7 @@ const allHeaderButs = getHeaderButs(handleAdd, handleExport);
 const headerButs = allHeaderButs.filter((btn) => btn.isShow?.() !== false);
 const operationColumn = getOperationColumn(
   {
+    onEdit: handleEdit,
     onView: handleView,
     onEntry: handleEntry,
     onRevoke: handleRevoke,

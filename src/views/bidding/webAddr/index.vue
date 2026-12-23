@@ -11,6 +11,18 @@
       <template #hasUk="{ row }">
         <dict-tag :options="have_uk" :value="row.hasUk" />
       </template>
+      <template #websiteUrl="{ row }">
+        <a
+          v-if="normalizeUrl(row.websiteUrl)"
+          :href="normalizeUrl(row.websiteUrl)"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="website-link"
+        >
+          {{ row.websiteUrl }}
+        </a>
+        <span v-else>-</span>
+      </template>
     </TableList>
     <AddDialog ref="addDialogRef" @success="handleSuccess" />
     <ImportDialog
@@ -42,6 +54,13 @@ const route = useRoute();
 const tableList = ref(null);
 const addDialogRef = ref(null);
 const importDialogRef = ref(null);
+
+/** 网址标准化：无协议前缀时补 https://，空值返回空串 */
+function normalizeUrl(url) {
+  const value = String(url || "").trim();
+  if (!value) return "";
+  return /^https?:\/\//i.test(value) ? value : `https://${value}`;
+}
 
 /** 新增按钮操作 */
 function handleAdd() {
@@ -95,4 +114,13 @@ const operationColumn = getOperationColumn(
   handleDelete,
 );
 </script>
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.website-link {
+  color: var(--el-color-primary);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+</style>

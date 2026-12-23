@@ -60,6 +60,7 @@ function open() {
   dialogVisible.value = true;
   nextTick(() => {
     formDataRef.value?.resetForm();
+    formDataRef.value?.generateCode();
   });
 }
 

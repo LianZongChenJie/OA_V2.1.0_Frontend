@@ -64,6 +64,7 @@ function open() {
   // 等待 DOM 更新后重置表单
   nextTick(() => {
     formDataRef.value?.resetForm();
+    formDataRef.value?.generateCode();
   });
 }
 

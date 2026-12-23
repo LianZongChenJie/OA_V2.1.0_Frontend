@@ -27,6 +27,13 @@ export const columns = [
     width: "20%",
     minWidth: 150,
     align: 'center',
+    searchable: {
+      type: 'input',
+      fieldName: 'websiteUrl',
+      placeholder: '请输入网址',
+      label: '网址',
+      order: 2,
+    },
   },
   {
     fieldName: 'username',

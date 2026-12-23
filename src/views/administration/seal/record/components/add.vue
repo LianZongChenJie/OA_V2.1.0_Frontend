@@ -218,6 +218,7 @@ import { ref, reactive, computed, getCurrentInstance } from "vue";
 import { add, edit } from "@/api/administration/doc/documents/index.js";
 import { listUser } from "@/api/system/user.js";
 import DeptCascader from "@/components/DeptCascader/index.vue";
+import { fetchGeneratedCode } from "@/utils/docNumber";
 
 const { proxy } = getCurrentInstance();
 const { secrets_level, urgency_level } = proxy.useDict(
@@ -316,11 +317,23 @@ function handleClose() {
   reset();
 }
 
+// 文号生成参数：按文号规则名称 title 匹配
+const DOC_NUMBER_PARAMS = {
+  title: "用章管理",
+};
+
+/** 新增时按文号规则默认生成用章编号 */
+async function generateCode() {
+  const code = await fetchGeneratedCode(DOC_NUMBER_PARAMS);
+  if (code) form.code = code;
+}
+
 /** 显示弹窗 - 新增模式 */
 function open() {
   getUserList();
   reset();
   dialogVisible.value = true;
+  generateCode();
 }
 
 /** 显示弹窗 - 编辑模式 */

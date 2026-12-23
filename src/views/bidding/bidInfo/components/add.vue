@@ -400,22 +400,23 @@
           </el-col>
         </el-row>
 
-        <!-- 附件管理 -->
-        <div class="section-title">投标信息 - 附件管理</div>
-        <el-row :gutter="20">
-          <el-col :span="24">
-            <el-form-item label="附件列表" prop="attachments">
-              <UploadAttachmentList
-                v-model="form.attachments"
-                :disabled="isView"
-                :limit="10"
-                action="tender/attachment/upload"
-                @downloadApi="downFiles"
-              />
-            </el-form-item>
-          </el-col>
-        </el-row>
       </template>
+
+      <!-- 附件管理：无论是否投标均展示 -->
+      <div class="section-title">投标信息 - 附件管理</div>
+      <el-row :gutter="20">
+        <el-col :span="24">
+          <el-form-item label="附件列表" prop="attachments">
+            <UploadAttachmentList
+              v-model="form.attachments"
+              :disabled="isView"
+              :limit="10"
+              action="tender/attachment/upload"
+              @downloadApi="downFiles"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
     </el-form>
 
     <template #footer>
@@ -691,7 +692,6 @@ function handleSubmit() {
         submitData.isDepositRefunded = "";
         submitData.bidResult = "待开标";
         submitData.bidServiceFee = undefined;
-        submitData.attachments = [];
       }
 
       // 如果未缴纳保证金，清空保证金相关信息
