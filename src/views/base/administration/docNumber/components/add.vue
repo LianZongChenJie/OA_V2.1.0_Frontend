@@ -45,7 +45,7 @@
       <el-form-item label="文号规则编码" prop="code">
         <el-input
           v-model="form.code"
-          placeholder="请输入文号规则编码，例如：YYYY,YYYYMMDD"
+          placeholder="请输入文号规则编码，例如：YYYY，YYYYMMDD"
           maxlength="100"
         />
       </el-form-item>
