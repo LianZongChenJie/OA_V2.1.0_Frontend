@@ -227,7 +227,7 @@ import { getPageList } from '@/api/base/common/businessEntity/index.js';
 import { addDeptChange, updateDeptChange } from "@/api/personnel/employeeContract/index.js";
 import UploadAttachmentList from "@/components/UploadAttachmentList/index.vue";
 import { downloadFile } from "@/utils/download";
-import { fetchGeneratedCode } from "@/utils/docNumber";
+import { fetchGeneratedCode, bindGeneratedNo } from "@/utils/docNumber";
 
 const emit = defineEmits(["success"]);
 
@@ -590,7 +590,13 @@ async function handleSubmit() {
     if (isEdit.value) {
       await updateDeptChange(submitData);
     } else {
-      await addDeptChange(submitData);
+      const res = await addDeptChange(submitData);
+      // 新增保存成功后，将生成的编号与业务单据关联
+      await bindGeneratedNo({
+        res,
+        name: submitData.code,
+        businessName: DOC_NUMBER_PARAMS.title,
+      });
     }
     ElMessage.success("操作成功");
     dialogVisible.value = false;

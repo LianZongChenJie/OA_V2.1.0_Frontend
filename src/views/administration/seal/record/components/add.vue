@@ -218,7 +218,7 @@ import { ref, reactive, computed, getCurrentInstance } from "vue";
 import { add, edit } from "@/api/administration/doc/documents/index.js";
 import { listUser } from "@/api/system/user.js";
 import DeptCascader from "@/components/DeptCascader/index.vue";
-import { fetchGeneratedCode } from "@/utils/docNumber";
+import { fetchGeneratedCode, bindGeneratedNo } from "@/utils/docNumber";
 
 const { proxy } = getCurrentInstance();
 const { secrets_level, urgency_level } = proxy.useDict(
@@ -427,7 +427,15 @@ function handleSubmit() {
       const apiMethod = isEdit.value ? edit : add;
       const successMsg = isEdit.value ? "编辑成功" : "新增成功";
 
-      apiMethod(submitData).then(() => {
+      apiMethod(submitData).then((res) => {
+        // 新增保存成功后，将生成的编号与业务单据关联
+        if (!isEdit.value) {
+          bindGeneratedNo({
+            res,
+            name: submitData.code,
+            businessName: DOC_NUMBER_PARAMS.title,
+          });
+        }
         proxy.$modal.msgSuccess(successMsg);
         dialogVisible.value = false;
         emit("success");

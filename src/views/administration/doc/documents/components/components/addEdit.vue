@@ -33,6 +33,7 @@ import { ref, computed, nextTick } from "vue";
 import { add, edit } from "@/api/administration/doc/documents/index.js";
 import RecordSteps from "@/components/RecordSteps/index.vue";
 import FormData from "./formData.vue";
+import { bindGeneratedNo } from "@/utils/docNumber";
 
 const dialogVisible = ref(false);
 const formDataRef = ref(null);
@@ -85,7 +86,15 @@ async function handleSubmit() {
     const submitData = formDataRef.value?.getSubmitData();
     const apiMethod = isEdit.value ? edit : add;
 
-    apiMethod(submitData).then(() => {
+    apiMethod(submitData).then((res) => {
+      // 新增保存成功后，将生成的编号与业务单据关联
+      if (!isEdit.value) {
+        bindGeneratedNo({
+          res,
+          name: submitData.code,
+          businessName: formDataRef.value?.docNumberTitle,
+        });
+      }
       dialogVisible.value = false;
       emit("success");
     });

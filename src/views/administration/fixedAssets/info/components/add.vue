@@ -286,7 +286,7 @@ import { getPageList as getUnitList } from "@/api/base/administration/assetUnit/
 import { listUser } from "@/api/system/user";
 import { getDicts } from "@/api/system/dict/data.js";
 import DeptCascader from "@/components/DeptCascader/index.vue";
-import { fetchGeneratedCode } from "@/utils/docNumber";
+import { fetchGeneratedCode, bindGeneratedNo } from "@/utils/docNumber";
 
 const { proxy } = getCurrentInstance();
 
@@ -538,7 +538,15 @@ function handleSubmit() {
         qualityTime: formatDate(form.qualityTime)
       };
 
-      apiMethod(submitData).then(() => {
+      apiMethod(submitData).then((res) => {
+        // 新增保存成功后，将生成的编号与业务单据关联
+        if (!isEdit.value) {
+          bindGeneratedNo({
+            res,
+            name: submitData.code,
+            businessName: DOC_NUMBER_PARAMS.title,
+          });
+        }
         proxy.$modal.msgSuccess(successMsg);
         dialogVisible.value = false;
         emit("success");

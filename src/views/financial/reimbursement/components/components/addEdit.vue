@@ -41,6 +41,7 @@ import ApprovalNodes from "@/components/ApprovalFlow/ApprovalNodes.vue";
 import RecordSteps from "@/components/RecordSteps/index.vue";
 import FormData from "./formData.vue";
 import { getFlowNodes } from "@/api/common/approval";
+import { bindGeneratedNo } from "@/utils/docNumber";
 
 const { proxy } = getCurrentInstance();
 
@@ -152,7 +153,6 @@ function handleSubmit() {
         subjectId: formData.info.subjectId,
         code: formData.info.code,
         expenseTime: formData.info.expenseTime,
-        incomeMonth: formData.info.incomeMonth,
         projectId: formData.info.projectId,
         loanId: formData.info.loanId,
         loanTitle: formData.info.loanTitle,
@@ -174,7 +174,15 @@ function handleSubmit() {
       const apiMethod = isEdit.value ? edit : add;
       const successMsg = isEdit.value ? "编辑成功" : "新增成功";
 
-      apiMethod(submitData).then(() => {
+      apiMethod(submitData).then((res) => {
+        // 新增保存成功后，将生成的编号与业务单据关联
+        if (!isEdit.value) {
+          bindGeneratedNo({
+            res,
+            name: submitData.code,
+            businessName: formDataRef.value?.docNumberTitle,
+          });
+        }
         proxy.$modal.msgSuccess(successMsg);
         dialogVisible.value = false;
         emit("success");

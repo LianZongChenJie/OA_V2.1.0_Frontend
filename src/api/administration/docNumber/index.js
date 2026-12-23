@@ -68,11 +68,20 @@ export function getGeneratedList(query) {
 }
 
 // 按规则生成文号（POST /system/docNumRule/generate）
-// 入参按接口示例：{ ruleId, businessTable, businessId }
+// 入参：{ title }，按文号规则名称匹配
 export function generate(data) {
   return request({
     url: `${BASE_URL}/generate`,
     method: 'post',
+    data
+  })
+}
+
+// 保存已生成的文号与业务单据的关联（PUT /system/docNumRule/no）
+export function saveGeneratedNo(data) {
+  return request({
+    url: `${BASE_URL}/no`,
+    method: 'put',
     data
   })
 }

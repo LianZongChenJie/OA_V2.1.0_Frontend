@@ -235,10 +235,9 @@
         </el-row>
       </template>
 
-      <!-- 投标信息 - 是否投标为"是"或"待定"时显示（与"是"逻辑相同） -->
-      <template v-if="form.isTenderSubmitted === '是' || form.isTenderSubmitted === '待定'">
-        <!-- 标书款信息 -->
-        <div class="section-title">投标信息 - 标书</div>
+      <!-- 投标信息（未投标时仅隐藏保证金） -->
+      <!-- 标书款信息 -->
+      <div class="section-title">投标信息 - 标书</div>
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="标书款(元)" prop="tenderDocumentFee">
@@ -270,9 +269,9 @@
           </el-col>
         </el-row>
 
-        <!-- 保证金信息 -->
-        <div class="section-title">投标信息 - 保证金</div>
-        <el-row :gutter="20">
+        <!-- 保证金信息：未投标时隐藏 -->
+        <div class="section-title" v-if="form.isTenderSubmitted !== '否'">投标信息 - 保证金</div>
+        <el-row :gutter="20" v-if="form.isTenderSubmitted !== '否'">
           <el-col :span="12">
             <el-form-item label="是否缴纳" prop="isDepositPaid">
               <el-radio-group v-model="form.isDepositPaid" :disabled="isView">
@@ -288,8 +287,8 @@
           </el-col>
         </el-row>
 
-        <!-- 保证金详细信息 - 只在是否缴纳为是时显示 -->
-        <template v-if="form.isDepositPaid === '是'">
+        <!-- 保证金详细信息 - 只在已投标且是否缴纳为是时显示 -->
+        <template v-if="form.isTenderSubmitted !== '否' && form.isDepositPaid === '是'">
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="金额(元)" prop="tenderDeposit">
@@ -399,8 +398,6 @@
             </el-form-item>
           </el-col>
         </el-row>
-
-      </template>
 
       <!-- 附件管理：无论是否投标均展示 -->
       <div class="section-title">投标信息 - 附件管理</div>
@@ -679,10 +676,8 @@ function handleSubmit() {
         ...form,
       };
 
-      // 如果未投标，清空投标相关信息
+      // 如果未投标，仅清空已隐藏的保证金相关信息（标书、投标结果、附件均正常入参）
       if (form.isTenderSubmitted === "否") {
-        submitData.tenderDocumentFee = undefined;
-        submitData.hasTenderInvoice = "";
         submitData.isDepositPaid = "";
         submitData.tenderDeposit = undefined;
         submitData.depositAccountName = "";
@@ -690,8 +685,6 @@ function handleSubmit() {
         submitData.depositBank = "";
         submitData.depositPaidTime = "";
         submitData.isDepositRefunded = "";
-        submitData.bidResult = "待开标";
-        submitData.bidServiceFee = undefined;
       }
 
       // 如果未缴纳保证金，清空保证金相关信息

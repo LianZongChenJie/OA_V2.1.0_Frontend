@@ -54,7 +54,7 @@
       </el-col>
     </el-row>
 
-    <!-- 第三行：单据日期 + 入账月份 -->
+    <!-- 第三行：单据日期 + 关联项目 -->
     <el-row :gutter="20">
       <el-col :span="12">
         <el-form-item label="单据日期" prop="info.expenseTime">
@@ -68,22 +68,6 @@
           />
         </el-form-item>
       </el-col>
-      <el-col :span="12">
-        <el-form-item label="入账月份" prop="info.incomeMonth">
-          <el-date-picker
-            v-model="form.info.incomeMonth"
-            type="month"
-            placeholder="请选择入账月份"
-            :disabled="readonly"
-            style="width: 100%"
-            value-format="YYYY-MM"
-          />
-        </el-form-item>
-      </el-col>
-    </el-row>
-
-    <!-- 第四行：关联项目 + 冲抵借支 -->
-    <el-row :gutter="20">
       <el-col :span="12">
         <el-form-item label="关联项目" prop="info.projectId">
           <el-select
@@ -104,6 +88,10 @@
           </el-select>
         </el-form-item>
       </el-col>
+    </el-row>
+
+    <!-- 第四行：冲抵借支 + 报销总金额 -->
+    <el-row :gutter="20">
       <el-col :span="12">
         <el-form-item label="冲抵借支" prop="info.loanId">
           <el-select
@@ -129,10 +117,6 @@
           </el-select>
         </el-form-item>
       </el-col>
-    </el-row>
-
-    <!-- 报销总金额 -->
-    <el-row :gutter="20">
       <el-col :span="12">
         <el-form-item label="报销总金额">
           <el-input
@@ -183,16 +167,16 @@
         </el-col>
         <el-col :span="12">
           <el-form-item
-            label="报销项目"
+            label="报销类型"
             :prop="`interfix.${index}.cateId`"
             :rules="[
-              { required: true, message: '请选择报销项目', trigger: 'change' }
+              { required: true, message: '请选择报销类型', trigger: 'change' }
             ]"
           >
             <el-select
               v-model="item.cateId"
               :disabled="readonly"
-              placeholder="请选择报销项目"
+              placeholder="请选择报销类型"
               clearable
               filterable
               style="width: 100%"
@@ -260,6 +244,15 @@ const props = defineProps({
 
 const formRef = ref(null);
 
+/** 获取当天日期（YYYY-MM-DD，按本地时区） */
+function getToday() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
 // 计算报销总金额
 const totalCost = computed(() => {
   return form.interfix.reduce((sum, item) => {
@@ -280,8 +273,7 @@ const form = reactive({
     did: "",
     subjectId: "",
     code: "",
-    expenseTime: "",
-    incomeMonth: "",
+    expenseTime: getToday(),
     projectId: "",
     projectName: "",
     loanId: "",
@@ -303,7 +295,6 @@ const rules = {
   'info.subjectId': [{ required: true, message: "请选择报销主体", trigger: "change" }],
   'info.code': [{ required: true, message: "请输入凭证编号", trigger: "blur" }],
   'info.expenseTime': [{ required: true, message: "请选择单据日期", trigger: "change" }],
-  'info.incomeMonth': [{ required: true, message: "请选择入账月份", trigger: "change" }],
 };
 
 /** 获取企业主体列表 */
@@ -345,7 +336,7 @@ function getProjectOptions() {
   });
 }
 
-/** 获取报销项目列表 */
+/** 获取报销类型列表 */
 function fetchReimbursementCateList() {
   getReimbursementCateList({ pageNum: 1, pageSize: 1000 }).then((response) => {
     reimbursementCateOptions.value = response.rows || [];
@@ -397,8 +388,7 @@ function resetForm() {
     deptName: userStore.deptName,
     subjectId: "",
     code: "",
-    expenseTime: "",
-    incomeMonth: "",
+    expenseTime: getToday(),
     projectId: "",
     projectName: "",
     loanId: "",
@@ -424,8 +414,7 @@ function setFormData(data) {
     deptName: data.deptName || "",
     subjectId: data.subjectId || "",
     code: data.code || "",
-    expenseTime: data.expenseTime || "",
-    incomeMonth: data.incomeMonth || "",
+    expenseTime: data.expenseTime || getToday(),
     projectId: data.projectId || "",
     projectName: data.projectName || "",
     loanId: data.loanId || "",
@@ -499,6 +488,7 @@ defineExpose({
   setFormData,
   getFormData,
   generateCode,
+  docNumberTitle: DOC_NUMBER_PARAMS.title,
   form,
 });
 </script>

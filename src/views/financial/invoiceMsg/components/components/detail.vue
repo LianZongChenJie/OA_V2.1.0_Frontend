@@ -29,6 +29,7 @@
         :actionId="currentData?.id"
         :disabled="!isApprovalFlowEditable"
         flow-title="开票"
+        auto-select-single
       />
 
       <!-- 审批记录（当 checkStatus != 0 时显示） -->

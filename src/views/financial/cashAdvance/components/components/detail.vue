@@ -29,6 +29,7 @@
         :actionId="currentData?.id"
         :disabled="!isApprovalFlowEditable"
         flow-title="借支"
+        auto-select-single
       />
 
       <!-- records 记录数据（当 checkStatus != 0 时显示） -->

@@ -29,6 +29,7 @@
         :actionId="currentData?.id"
         :disabled="!isApprovalFlowEditable"
         flow-title="回款"
+        auto-select-single
       />
     </div>
 

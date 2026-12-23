@@ -97,6 +97,7 @@ export const getHeaderButs = (onAdd, onImport, onExport, permissions = []) => [
     label: '新增',
     type: 'success',
     icon: 'plus',
+    size: 'default',
     onClick: onAdd,
     permi: 'hr:cost:add'
   },
@@ -104,6 +105,7 @@ export const getHeaderButs = (onAdd, onImport, onExport, permissions = []) => [
     label: '导入',
     type: 'primary',
     icon: 'upload',
+    size: 'default',
     onClick: onImport,
     permi: 'hr:cost:import'
   },
@@ -111,6 +113,7 @@ export const getHeaderButs = (onAdd, onImport, onExport, permissions = []) => [
     label: '导出',
     type: 'warning',
     icon: 'download',
+    size: 'default',
     onClick: onExport,
     permi: 'hr:cost:export'
   }
@@ -121,6 +124,7 @@ export const getSummaryButs = (onExport, permissions = []) => [
     label: '导出',
     type: 'warning',
     icon: 'download',
+    size: 'default',
     onClick: onExport,
     permi: 'hr:cost:export'
   }

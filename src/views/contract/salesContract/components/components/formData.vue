@@ -615,6 +615,7 @@ defineExpose({
   setFormData,
   getFormData,
   generateCode,
+  docNumberTitle: DOC_NUMBER_PARAMS.title,
   form,
 });
 </script>

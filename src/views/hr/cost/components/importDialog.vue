@@ -65,6 +65,29 @@
       <el-button @click="visible = false">取 消</el-button>
     </template>
   </el-dialog>
+
+  <!-- 导入结果（失败明细） -->
+  <el-dialog
+    v-model="resultVisible"
+    title="导入结果"
+    width="600px"
+    append-to-body
+  >
+    <div class="result-summary">{{ resultSummary }}</div>
+    <el-table
+      v-if="failData.length"
+      :data="failData"
+      border
+      size="small"
+      max-height="400"
+    >
+      <el-table-column prop="row" label="行号" width="80" align="center" />
+      <el-table-column prop="reason" label="失败原因" show-overflow-tooltip />
+    </el-table>
+    <template #footer>
+      <el-button type="primary" @click="resultVisible = false">关 闭</el-button>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup>
@@ -88,6 +111,9 @@ const uploadRef = ref(null);
 const fileList = ref([]);
 const selectedFile = ref(null);
 const importMonth = ref("");
+const resultVisible = ref(false);
+const resultSummary = ref("");
+const failData = ref([]);
 
 function disableImportMonth(date) {
   return !allowedMonths.includes(dayjs(date).format("YYYY-MM"));
@@ -158,11 +184,17 @@ async function handleImport() {
     formData.append("file", selectedFile.value);
     formData.append("statMonth", importMonth.value);
     const res = await importXls(formData);
-    proxy.$modal.msgSuccess(
-      `${res.message || "导入完成"}：成功 ${res.successCount || 0} 条，失败 ${res.failCount || 0} 条`,
-    );
+    const summary = `${res.message || "导入完成"}：成功 ${res.successCount || 0} 条，失败 ${res.failCount || 0} 条`;
+    const fails = Array.isArray(res.failData) ? res.failData : [];
     visible.value = false;
     emit("success");
+    if (fails.length > 0) {
+      resultSummary.value = summary;
+      failData.value = fails;
+      resultVisible.value = true;
+    } else {
+      proxy.$modal.msgSuccess(summary);
+    }
   } catch (error) {
     console.error(error);
     proxy.$modal.msgError("导入失败");
@@ -207,5 +239,10 @@ defineExpose({ open });
   border-radius: 4px;
   font-size: 13px;
   line-height: 1.5;
+}
+.result-summary {
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: #303133;
 }
 </style>

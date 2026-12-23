@@ -1,4 +1,4 @@
-import { generate } from '@/api/administration/docNumber'
+import { generate, saveGeneratedNo } from '@/api/administration/docNumber'
 
 /**
  * 从生成接口响应中提取编码字符串
@@ -40,5 +40,43 @@ export async function fetchGeneratedCode(params = {}) {
   } catch (error) {
     console.warn('[docNumber] 生成编码失败：', error)
     return ''
+  }
+}
+
+/** 从保存接口响应中提取业务 id */
+function pickBusinessId(res) {
+  if (res === undefined || res === null) return ''
+  if (typeof res === 'number' || typeof res === 'string') return res
+  if (typeof res === 'object') {
+    if (res.id !== undefined && res.id !== null) return res.id
+    if (res.data !== undefined && res.data !== null) return pickBusinessId(res.data)
+  }
+  return ''
+}
+
+/**
+ * 保存业务单据成功后，将生成的编号与该单据关联（PUT /system/docNumRule/no）
+ * @param {Object} options
+ * @param {*} options.res 保存接口的返回结果，用于提取 businessId
+ * @param {string} options.name 编号（表单最终提交的编码）
+ * @param {string} options.businessName 获取规则时的 title
+ */
+export async function bindGeneratedNo({ res, name, businessName }) {
+  const rawId = pickBusinessId(res)
+  const businessId = rawId !== '' && Number.isFinite(Number(rawId)) ? Number(rawId) : rawId
+  if (!businessId || !name || !businessName) {
+    console.warn('[docNumber] 关联文号参数不完整：', { res, name, businessName })
+    return false
+  }
+  try {
+    await saveGeneratedNo({
+      name: String(name),
+      businessId,
+      businessName: String(businessName),
+    })
+    return true
+  } catch (error) {
+    console.warn('[docNumber] 关联文号失败：', error)
+    return false
   }
 }

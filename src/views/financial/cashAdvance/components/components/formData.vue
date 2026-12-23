@@ -8,13 +8,13 @@
     <!-- 借支基本信息 -->
     <div class="form-section-title">借支基本信息</div>
 
-    <!-- 第一行：借支主题 -->
+    <!-- 第一行：借支内容 -->
     <el-row :gutter="20">
       <el-col :span="24">
-        <el-form-item label="借支主题" prop="title">
+        <el-form-item label="借支内容" prop="title">
           <el-input
             v-model="form.title"
-            placeholder="请输入借支主题"
+            placeholder="请输入借支内容"
             :disabled="readonly"
           />
         </el-form-item>
@@ -101,7 +101,7 @@
       </el-col>
     </el-row>
 
-    <!-- 第五行：预计归还日期 -->
+    <!-- 第五行：预计归还日期 + 冲抵金额（仅详情展示） -->
     <el-row :gutter="20">
       <el-col :span="12">
         <el-form-item label="预计归还日期" prop="planTime">
@@ -113,6 +113,11 @@
             style="width: 100%"
             value-format="YYYY-MM-DD"
           />
+        </el-form-item>
+      </el-col>
+      <el-col v-if="readonly" :span="12">
+        <el-form-item label="冲抵金额" prop="balanceCost">
+          <el-input v-model="form.balanceCost" disabled />
         </el-form-item>
       </el-col>
     </el-row>
@@ -178,12 +183,13 @@ const form = reactive({
   code: "",
   types: "",
   planTime: "",
+  balanceCost: undefined,
   content: "",
 });
 
 // 验证规则
 const rules = {
-  title: [{ required: true, message: "请输入借支主题", trigger: "blur" }],
+  title: [{ required: true, message: "请输入借支内容", trigger: "blur" }],
   subjectId: [
     { required: true, message: "请选择借支企业主体", trigger: "change" },
   ],
@@ -192,9 +198,6 @@ const rules = {
   did: [{ required: true, message: "请选择借支部门", trigger: "change" }],
   code: [{ required: true, message: "请输入借支编号", trigger: "blur" }],
   types: [{ required: true, message: "请选择借支类型", trigger: "change" }],
-  planTime: [
-    { required: true, message: "请选择预计归还日期", trigger: "change" },
-  ],
   content: [{ required: true, message: "请输入借支理由", trigger: "blur" }],
 };
 
@@ -218,6 +221,7 @@ function resetForm() {
   form.code = "";
   form.types = "";
   form.planTime = "";
+  form.balanceCost = undefined;
   form.content = "";
   formRef.value?.clearValidate();
 }
@@ -236,6 +240,7 @@ function setFormData(data) {
   form.types =
     data.types !== undefined && data.types !== null ? String(data.types) : "";
   form.planTime = data.planTime || "";
+  form.balanceCost = data.balanceCost ?? undefined;
   form.content = data.content || "";
 }
 
@@ -267,6 +272,7 @@ defineExpose({
   setFormData,
   getFormData,
   generateCode,
+  docNumberTitle: DOC_NUMBER_PARAMS.title,
   form,
 });
 </script>

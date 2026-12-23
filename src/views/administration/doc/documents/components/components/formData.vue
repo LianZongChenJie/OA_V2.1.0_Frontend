@@ -319,6 +319,7 @@ defineExpose({
   setFormData,
   getSubmitData,
   generateCode,
+  docNumberTitle: DOC_NUMBER_PARAMS.title,
   form,
 });
 
