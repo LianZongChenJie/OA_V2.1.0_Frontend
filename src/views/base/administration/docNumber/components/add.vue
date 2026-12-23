@@ -45,7 +45,7 @@
       <el-form-item label="文号规则编码" prop="code">
         <el-input
           v-model="form.code"
-          placeholder="请输入文号规则编码"
+          placeholder="请输入文号规则编码，例如：YYYY,YYYYMMDD"
           maxlength="100"
         />
       </el-form-item>
@@ -55,6 +55,35 @@
           placeholder="请输入文号起始序号，例如：0"
           maxlength="50"
         />
+      </el-form-item>
+      <el-form-item label="文号规则格式" prop="ruleFormat">
+        <div class="rule-format">
+          <div class="rule-format__tokens">
+            <el-button
+              v-for="item in FORMAT_TOKENS"
+              :key="item.value"
+              :type="formatParts.includes(item.value) ? 'primary' : 'default'"
+              class="rule-format__token"
+              @click="toggleFormatToken(item.value)"
+            >
+              {{ item.label }}（{{ item.value }}）
+            </el-button>
+            <el-button
+              type="danger"
+              link
+              class="rule-format__clear"
+              @click="clearFormat"
+            >
+              清 除
+            </el-button>
+          </div>
+          <div class="rule-format__result">
+            <span v-if="form.ruleFormat">{{ form.ruleFormat }}</span>
+            <span v-else class="rule-format__placeholder">
+              请依次点击标识、前缀、序号生成文号规则格式
+            </span>
+          </div>
+        </div>
       </el-form-item>
       <el-form-item label="数据表名" prop="businessTable">
         <el-input
@@ -93,9 +122,18 @@ import { CATE_OPTIONS, STATUS_OPTIONS } from "../config/columns";
 
 const { proxy } = getCurrentInstance();
 
+// 文号规则格式可选动态段，点击顺序即拼接顺序
+const FORMAT_TOKENS = [
+  { label: "标识", value: "code" },
+  { label: "前缀", value: "prefix" },
+  { label: "序号", value: "start_no" },
+];
+
 const dialogVisible = ref(false);
 const formRef = ref(null);
 const isEdit = ref(false);
+// 已点击选中的动态段（按点击顺序）
+const formatParts = ref([]);
 
 const form = reactive({
   id: undefined,
@@ -104,6 +142,7 @@ const form = reactive({
   prefix: "",
   code: "",
   startNo: "",
+  ruleFormat: "",
   businessTable: "",
   status: "1",
 });
@@ -116,8 +155,60 @@ const rules = {
   prefix: [{ required: true, message: "请输入文号规则前缀", trigger: "blur" }],
   code: [{ required: true, message: "请输入文号规则编码", trigger: "blur" }],
   startNo: [{ required: true, message: "请输入文号起始序号", trigger: "blur" }],
+  ruleFormat: [
+    {
+      validator: (rule, value, callback) => {
+        if (selectedTokenCount() !== FORMAT_TOKENS.length) {
+          callback(new Error("请依次点击标识、前缀、序号，完善文号规则格式"));
+          return;
+        }
+        callback();
+      },
+      trigger: "change",
+    },
+  ],
   status: [{ required: true, message: "请选择状态", trigger: "change" }],
 };
+
+const TOKEN_VALUES = FORMAT_TOKENS.map((item) => item.value);
+
+/** 已选中的动态段数量 */
+function selectedTokenCount() {
+  return formatParts.value.filter((part) => TOKEN_VALUES.includes(part)).length;
+}
+
+/** 点击动态段：已选中则取消，未选中则追加到末尾 */
+function toggleFormatToken(value) {
+  const index = formatParts.value.indexOf(value);
+  if (index > -1) {
+    formatParts.value.splice(index, 1);
+  } else {
+    formatParts.value.push(value);
+  }
+  form.ruleFormat = formatParts.value.join("+");
+  formRef.value?.clearValidate("ruleFormat");
+}
+
+/** 清除已拼接的文号规则格式 */
+function clearFormat() {
+  formatParts.value = [];
+  form.ruleFormat = "";
+}
+
+/** 解析已有 ruleFormat，保留固定段并去重动态段 */
+function parseRuleFormat(ruleFormat) {
+  const parts = [];
+  toStr(ruleFormat)
+    .split("+")
+    .map((part) => part.trim())
+    // 历史数据存在 "''" 这类空值占位，按空格式处理
+    .filter((part) => part && part !== "''" && part !== '""')
+    .forEach((part) => {
+      const isFixed = !TOKEN_VALUES.includes(part);
+      if (isFixed || !parts.includes(part)) parts.push(part);
+    });
+  return parts;
+}
 
 const toStr = (val) => (val === undefined || val === null ? "" : String(val));
 
@@ -128,6 +219,8 @@ function reset() {
   form.prefix = "";
   form.code = "";
   form.startNo = "";
+  form.ruleFormat = "";
+  formatParts.value = [];
   form.businessTable = "";
   form.status = "1";
   isEdit.value = false;
@@ -151,6 +244,8 @@ function openEdit(data) {
   form.prefix = toStr(data.prefix);
   form.code = toStr(data.code);
   form.startNo = toStr(data.startNo);
+  formatParts.value = parseRuleFormat(data.ruleFormat);
+  form.ruleFormat = formatParts.value.join("+");
   form.businessTable = toStr(data.businessTable);
   isEdit.value = true;
   dialogVisible.value = true;
@@ -167,6 +262,7 @@ function handleSubmit() {
           prefix: toStr(form.prefix),
           code: toStr(form.code),
           startNo: toStr(form.startNo),
+          ruleFormat: toStr(form.ruleFormat),
           businessTable: toStr(form.businessTable),
         }
       : {
@@ -175,6 +271,7 @@ function handleSubmit() {
           prefix: toStr(form.prefix),
           code: toStr(form.code),
           startNo: toStr(form.startNo),
+          ruleFormat: toStr(form.ruleFormat),
           businessTable: toStr(form.businessTable),
           status: toStr(form.status),
         };
@@ -195,3 +292,37 @@ defineExpose({
   openEdit,
 });
 </script>
+
+<style lang="scss" scoped>
+.rule-format {
+  width: 100%;
+}
+
+.rule-format__tokens {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rule-format__token,
+.rule-format__clear {
+  margin-left: 0;
+}
+
+.rule-format__result {
+  margin-top: 8px;
+  min-height: 32px;
+  padding: 0 12px;
+  line-height: 30px;
+  border: 1px dashed #dcdfe6;
+  border-radius: 4px;
+  background-color: #f5f7fa;
+  color: #303133;
+  word-break: break-all;
+}
+
+.rule-format__placeholder {
+  color: #a8abb2;
+}
+</style>
