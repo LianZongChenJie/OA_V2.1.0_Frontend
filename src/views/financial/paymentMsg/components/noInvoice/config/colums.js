@@ -1,7 +1,8 @@
 export const columns = [
   {
     fieldName: 'id',
-    label: 'ID号',
+    label: '序号',
+    type: 'index',
     width: 80,
     minWidth: 80,
     align: 'center',
@@ -71,7 +72,7 @@ export const getHeaderButs = (onAdd) => [
   { label: '新增', type: 'primary', icon: 'plus', size: 'default', onClick: onAdd },
 ];
 
-export const getOperationColumn = (onEdit, onView, onDelete, currentUserId) => {
+export const getOperationColumn = (onEdit, onView, onDelete, currentUserId, onPay) => {
   return {
     label: '操作',
     width: 170,
@@ -106,6 +107,17 @@ export const getOperationColumn = (onEdit, onView, onDelete, currentUserId) => {
           onDelete && onDelete(row);
         },
         icon: 'delete',
+      },
+      {
+        label: '打款',
+        type: 'primary',
+        size: 'small',
+        // 与详情弹窗「打款」按钮一致：审批通过且未付款
+        isShow: (row) => Number(row.checkStatus) === 2 && Number(row.payStatus) === 0,
+        onClick: (row) => {
+          onPay && onPay(row);
+        },
+        icon: 'money',
       }
     ],
   };

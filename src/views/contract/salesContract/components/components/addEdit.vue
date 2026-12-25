@@ -33,7 +33,7 @@
 
 <script setup name="AddEditSalesContract">
 import { ref, computed, getCurrentInstance, nextTick } from "vue";
-import { add } from "@/api/contract/salesContract";
+import { add, edit } from "@/api/contract/salesContract";
 import RecordSteps from "@/components/RecordSteps/index.vue";
 import FormData from "./formData.vue";
 import { bindGeneratedNo } from "@/utils/docNumber";
@@ -112,7 +112,8 @@ function handleSubmit() {
     };
 
     const successMsg = isEdit.value ? "编辑成功" : "新增成功";
-    add(submitData).then((res) => {
+    const apiMethod = isEdit.value ? edit : add;
+    apiMethod(submitData).then((res) => {
       // 新增保存成功后，将生成的编号与业务单据关联
       if (!isEdit.value) {
         bindGeneratedNo({

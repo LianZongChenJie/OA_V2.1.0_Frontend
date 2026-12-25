@@ -37,6 +37,29 @@
       <el-button @click="visible = false">取 消</el-button>
     </template>
   </el-dialog>
+
+  <!-- 导入结果（失败明细） -->
+  <el-dialog
+    v-model="resultVisible"
+    title="导入结果"
+    width="600px"
+    append-to-body
+  >
+    <div class="result-summary">{{ resultSummary }}</div>
+    <el-table
+      v-if="failData.length"
+      :data="failData"
+      border
+      size="small"
+      max-height="400"
+    >
+      <el-table-column prop="row" label="行号" width="80" align="center" />
+      <el-table-column prop="reason" label="失败原因" show-overflow-tooltip />
+    </el-table>
+    <template #footer>
+      <el-button type="primary" @click="resultVisible = false">关 闭</el-button>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup>
@@ -54,6 +77,9 @@ const importLoading = ref(false)
 const uploadRef = ref(null)
 const fileList = ref([])
 const selectedFile = ref(null)
+const resultVisible = ref(false)
+const resultSummary = ref('')
+const failData = ref([])
 
 function reset() {
   fileList.value = []
@@ -102,9 +128,16 @@ async function handleImport() {
     const formData = new FormData()
     formData.append('file', selectedFile.value)
     const res = await importXls(formData)
-    proxy.$modal.msgSuccess(`导入完成：成功 ${res.successCount || 0} 条，失败 ${res.failCount || 0} 条`)
+    const fails = Array.isArray(res.failData) ? res.failData : []
     visible.value = false
     emit('success')
+    if (fails.length > 0) {
+      resultSummary.value = `${res.message || '导入完成'}：成功 ${res.successCount || 0} 条，失败 ${res.failCount || 0} 条`
+      failData.value = fails
+      resultVisible.value = true
+    } else {
+      proxy.$modal.msgSuccess(`导入完成：成功 ${res.successCount || 0} 条，失败 ${res.failCount || 0} 条`)
+    }
   } catch (error) {
     console.error(error)
     proxy.$modal.msgError('导入失败')
@@ -143,5 +176,11 @@ defineExpose({ open })
   margin-top: 8px;
   color: #909399;
   font-size: 13px;
+}
+
+.result-summary {
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: #303133;
 }
 </style>

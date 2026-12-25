@@ -123,8 +123,7 @@ const rules = {
   ],
   "contactList.0.name": [{ required: true, message: "请输入联系人姓名", trigger: "blur" }],
   "contactList.0.mobile": [
-    { required: true, message: "请输入联系人电话", trigger: "blur" },
-    { pattern: /^1[3-9]\d{9}$/, message: "请输入正确的手机号格式", trigger: "blur" }
+    { required: true, message: "请输入联系人电话", trigger: "blur" }
   ],
 };
 

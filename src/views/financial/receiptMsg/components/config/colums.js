@@ -3,14 +3,15 @@ import { listUser } from '@/api/system/user.js';
 export const columns = [
   {
     fieldName: 'id',
-    label: 'ID号',
+    label: '序号',
+    type: 'index',
     width: 80,
     minWidth: 80,
     align: 'center',
   },
   {
-    fieldName: 'customerName',
-    label: '供应商[发票主体]',
+    fieldName: 'supplierName',
+    label: '开票主体',
     minWidth: 200,
   },
   {

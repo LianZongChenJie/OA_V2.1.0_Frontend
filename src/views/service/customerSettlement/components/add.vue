@@ -92,9 +92,9 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="实际出勤（天）" prop="actualAttendanceDays">
+          <el-form-item label="应出勤（天）" prop="shouldAttendanceDays">
             <el-input-number
-              v-model="form.actualAttendanceDays"
+              v-model="form.shouldAttendanceDays"
               :precision="2"
               :min="0"
               :controls="false"
@@ -126,12 +126,25 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
+          <el-form-item label="实际出勤（天）" prop="actualAttendanceDays">
+            <el-input-number
+              v-model="form.actualAttendanceDays"
+              :precision="2"
+              :min="0"
+              :controls="false"
+              disabled
+              style="width: 100%"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
           <el-form-item label="实际应结算费用（元）" prop="payableAmount">
             <el-input-number
               v-model="form.payableAmount"
               :precision="2"
               :min="0"
               :controls="false"
+              disabled
               style="width: 100%"
             />
           </el-form-item>
@@ -163,7 +176,7 @@
 </template>
 
 <script setup>
-import { reactive, ref, getCurrentInstance } from 'vue'
+import { reactive, ref, watch, nextTick, getCurrentInstance } from 'vue'
 import dayjs from 'dayjs'
 import { add, edit } from '@/api/service/customerSettlement/index.js'
 import { getPageList as getCustomerList } from '@/api/customer/list/index.js'
@@ -191,6 +204,7 @@ const defaultForm = () => ({
   positionName: '',
   levelName: '',
   unitPrice: 0,
+  shouldAttendanceDays: 0,
   actualAttendanceDays: 0,
   leaveDays: 0,
   overtimeDays: 0,
@@ -210,6 +224,68 @@ const rules = {
   employeeName: [{ required: true, message: '请输入姓名', trigger: 'blur' }]
 }
 
+function toNumber(value) {
+  const num = Number(value)
+  return Number.isFinite(num) ? num : 0
+}
+
+function round2(value) {
+  return Number(toNumber(value).toFixed(2))
+}
+
+// 实际出勤 = 应出勤 - 请假 - 调休 + 加班
+// 实际应结算费用 = 单价 × 实际出勤；实际结算费用默认等于实际应结算费用，支持手工调整
+let suppressRecalc = false
+let settleAmountTouched = false
+let programmaticSettleUpdate = false
+
+function recalcSettlement() {
+  if (suppressRecalc || isView.value) return
+  const attendance = round2(
+    toNumber(form.shouldAttendanceDays) -
+      toNumber(form.leaveDays) -
+      toNumber(form.compOffDays) +
+      toNumber(form.overtimeDays)
+  )
+  form.actualAttendanceDays = Math.max(0, attendance)
+  const payable = round2(toNumber(form.unitPrice) * form.actualAttendanceDays)
+  form.payableAmount = payable
+  if (!settleAmountTouched) {
+    programmaticSettleUpdate = true
+    form.settledAmount = payable
+    nextTick(() => {
+      programmaticSettleUpdate = false
+    })
+  }
+}
+
+watch(
+  () => [form.unitPrice, form.shouldAttendanceDays, form.leaveDays, form.compOffDays, form.overtimeDays],
+  recalcSettlement
+)
+
+// 手工修改实际结算费用后，后续公式重算不再覆盖该值
+watch(
+  () => form.settledAmount,
+  () => {
+    if (suppressRecalc || programmaticSettleUpdate || isView.value) return
+    settleAmountTouched = true
+  }
+)
+
+// 表单回填（重置 / 编辑 / 查看）时按原值展示，不触发公式重算
+function assignForm(data) {
+  suppressRecalc = true
+  Object.assign(form, data)
+  settleAmountTouched =
+    !isView.value &&
+    data.settledAmount !== undefined &&
+    toNumber(data.settledAmount) !== toNumber(data.payableAmount)
+  nextTick(() => {
+    suppressRecalc = false
+  })
+}
+
 // 远程搜索客户
 async function handleCustomerSearch(keyword = '') {
   customerLoading.value = true
@@ -224,7 +300,7 @@ async function handleCustomerSearch(keyword = '') {
 }
 
 function reset() {
-  Object.assign(form, defaultForm())
+  assignForm(defaultForm())
   formRef.value?.clearValidate()
 }
 
@@ -236,6 +312,7 @@ function normalizeDetail(row = {}) {
   const numberFields = [
     'statMonth',
     'unitPrice',
+    'shouldAttendanceDays',
     'actualAttendanceDays',
     'leaveDays',
     'overtimeDays',
@@ -269,7 +346,7 @@ function openEdit(row) {
   isEdit.value = true
   isView.value = false
   title.value = '编辑服务客户结算'
-  Object.assign(form, normalizeDetail(row))
+  assignForm(normalizeDetail(row))
   visible.value = true
 }
 
@@ -278,7 +355,7 @@ function openView(row) {
   isEdit.value = false
   isView.value = true
   title.value = '查看服务客户结算'
-  Object.assign(form, normalizeDetail(row))
+  assignForm(normalizeDetail(row))
   visible.value = true
 }
 

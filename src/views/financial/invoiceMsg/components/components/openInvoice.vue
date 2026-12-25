@@ -29,13 +29,6 @@
           style="width: 100%"
         />
       </el-form-item>
-      <el-form-item label="物流单号" prop="delivery">
-        <el-input
-          v-model="form.delivery"
-          placeholder="请输入物流单号(选填)"
-          clearable
-        />
-      </el-form-item>
     </el-form>
 
     <template #footer>
@@ -64,8 +57,7 @@ const currentRow = ref(null);
 // 表单数据
 const form = reactive({
   code: "",
-  openTime: "",
-  delivery: ""
+  openTime: ""
 });
 
 // 验证规则
@@ -99,8 +91,7 @@ function handleSubmit() {
         id: currentRow.value.id,
         openStatus: 1,
         code: form.code,
-        openTime: form.openTime,
-        delivery: form.delivery
+        openTime: form.openTime
       };
 
       updateStatus(submitData).then(() => {

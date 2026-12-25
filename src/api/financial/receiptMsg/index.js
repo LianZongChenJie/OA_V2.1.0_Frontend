@@ -46,3 +46,11 @@ export function updateStatus(data) {
     data
   })
 }
+// 收票/付款打款
+export function pay(data) {
+  return request({
+    url: '/finance/ticket/pay',
+    method: 'put',
+    data
+  })
+}

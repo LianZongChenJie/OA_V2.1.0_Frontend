@@ -146,9 +146,8 @@
         <el-form-item label="客户联系方式" prop="contactMobile">
           <el-input
             v-model="form.contactMobile"
-            placeholder="请输入客户手机号"
+            placeholder="请输入客户联系方式"
             :disabled="readonly"
-            maxlength="11"
           />
         </el-form-item>
       </el-col>
@@ -335,7 +334,7 @@
 
 <script setup name="SalesContractFormData">
 import { ref, reactive, getCurrentInstance, onMounted } from "vue";
-import { getPageList as getCustomerPageList } from "@/api/customer/list/index.js";
+import { getPageList as getCustomerPageList, getDetail as getCustomerDetail } from "@/api/customer/list/index.js";
 import { listUser } from "@/api/system/user.js";
 import { getPageList as getEnterprisePageList } from "@/api/base/common/businessEntity/index.js";
 import { getPageList as getClassifyPageList } from "@/api/base/contract/classify/index.js";
@@ -416,11 +415,6 @@ const rules = {
   contactName: [{ required: true, message: "请输入客户代表", trigger: "blur" }],
   contactMobile: [
     { required: true, message: "请输入客户联系方式", trigger: "blur" },
-    {
-      pattern: /^1[3-9]\d{9}$/,
-      message: "请输入正确的手机号码",
-      trigger: "blur",
-    },
   ],
   cost: [{ required: true, message: "请输入合同金额", trigger: "blur" }],
   code: [{ required: true, message: "请输入合同编号", trigger: "blur" }],
@@ -461,18 +455,39 @@ function getClassifyList() {
   });
 }
 
-/** 客户选择变更 */
+/** 客户选择变更：回填客户名称、代表、地址、联系方式 */
 function handleCustomerChange(customerId) {
-  if (customerId) {
-    const selectedCustomer = customerOptions.value.find(
-      (item) => item.id === customerId,
-    );
-    if (selectedCustomer) {
-      form.customer = selectedCustomer.name;
-    }
-  } else {
+  if (!customerId) {
     form.customer = "";
+    form.contactName = "";
+    form.contactAddress = "";
+    form.contactMobile = "";
+    return;
   }
+  const selectedCustomer = customerOptions.value.find(
+    (item) => item.id === customerId,
+  );
+  const fillFromCustomer = (data = {}) => {
+    if (String(form.customerId) !== String(customerId)) return;
+    const contact = data.contactInfo || {};
+    form.customer = data.name || selectedCustomer?.name || "";
+    form.contactName =
+      data.contactName || contact.name || selectedCustomer?.contactName || "";
+    form.contactAddress =
+      data.address || contact.address || selectedCustomer?.address || "";
+    form.contactMobile =
+      data.contactMobile ||
+      data.mobile ||
+      contact.mobile ||
+      selectedCustomer?.contactMobile ||
+      selectedCustomer?.mobile ||
+      "";
+  };
+  // 先用列表已有数据回填，再拉详情补全（列表可能不含联系人等信息）
+  fillFromCustomer(selectedCustomer);
+  getCustomerDetail(customerId).then((res) => {
+    fillFromCustomer(res.data || res || {});
+  }).catch(() => {});
 }
 
 /** 文件下载 */
@@ -560,7 +575,10 @@ function setFormData(data) {
   form.contactName = data.contactName || "";
   form.contactAddress = data.contactAddress || "";
   form.contactMobile = data.contactMobile || "";
-  form.cost = data.cost || undefined;
+  form.cost =
+    data.cost !== undefined && data.cost !== null && data.cost !== ""
+      ? Number(data.cost)
+      : undefined;
   form.code = data.code || "";
   // 合同签订信息
   form.signUid = data.signUid || "";

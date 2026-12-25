@@ -203,7 +203,6 @@ const form = reactive({
 // 验证规则
 const rules = {
   types: [{ required: true, message: "请选择付款主体类型", trigger: "change" }],
-  invoiceTitle: [{ required: true, message: "请输入付款方名称", trigger: "blur" }],
   invoiceTax: [{ required: true, message: "请输入纳税人识别号", trigger: "blur" }],
   amount: [{ required: true, message: "请输入预回款金额", trigger: "blur" }],
   invoiceSubject: [{ required: true, message: "请选择收款主体", trigger: "change" }],

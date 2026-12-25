@@ -3,7 +3,8 @@ import { listUser } from '@/api/system/user.js';
 export const columns = [
   {
     fieldName: 'id',
-    label: 'ID号',
+    label: '序号',
+    type: 'index',
     width: 80,
     minWidth: 80,
     align: 'center',
@@ -16,6 +17,13 @@ export const columns = [
   {
     fieldName: 'amount',
     label: '发票金额(元)',
+    width: 130,
+    minWidth: 110,
+    align: 'right',
+  },
+  {
+    fieldName: 'totalIncomeAmount',
+    label: '回款金额(元)',
     width: 130,
     minWidth: 110,
     align: 'right',

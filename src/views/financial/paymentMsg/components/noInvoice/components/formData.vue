@@ -49,15 +49,15 @@
         </el-form-item>
       </el-col>
     </el-row>
-    <!-- 预付款金额 -->
+    <!-- 付款金额 -->
     <el-row :gutter="20">
       <el-col :span="12">
-        <el-form-item label="预付款金额" prop="amount">
+        <el-form-item label="付款金额" prop="amount">
           <el-input-number
             v-model="form.amount"
             :min="0"
             :precision="2"
-            placeholder="请输入预付款金额"
+            placeholder="请输入付款金额"
             :disabled="readonly"
             style="width: 100%; padding-right: 30px"
           />
@@ -180,7 +180,7 @@ const form = reactive({
 
 // 验证规则
 const rules = {
-  amount: [{ required: true, message: "请输入预付款金额", trigger: "blur" }],
+  amount: [{ required: true, message: "请输入付款金额", trigger: "blur" }],
   invoiceTitle: [{ required: true, message: "请选择付款方", trigger: "change" }],
   supplierId: [{ required: true, message: "请选择收款方", trigger: "change" }],
 };

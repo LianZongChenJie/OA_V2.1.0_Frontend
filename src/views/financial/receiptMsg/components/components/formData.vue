@@ -89,22 +89,13 @@
         </el-form-item>
       </el-col>
       <el-col :span="12">
-        <el-form-item label="开票主体" prop="supplierId">
-          <el-select
-            v-model="form.supplierId"
+        <el-form-item label="开票主体" prop="supplierName">
+          <el-input
+            v-model="form.supplierName"
             :disabled="readonly"
-            placeholder="请选择供应商"
+            placeholder="请输入开票主体"
             clearable
-            filterable
-            style="width: 100%"
-          >
-            <el-option
-              v-for="item in customerOptions"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id"
-            />
-          </el-select>
+          />
         </el-form-item>
       </el-col>
     </el-row>
@@ -176,7 +167,6 @@ import { ref, reactive, getCurrentInstance, onMounted } from "vue";
 import { getPageList as getContractPageList } from "@/api/contract/salesContract";
 import { getPageList as getProjectPageList } from "@/api/project/itemList";
 import { getPageList as getEnterprisePageList } from "@/api/base/common/businessEntity/index.js";
-import { getPageList as getCustomerPageList } from "@/api/customer/list";
 import { deptTreeSelect } from "@/api/system/user.js";
 import useUserStore from "@/store/modules/user";
 
@@ -203,7 +193,6 @@ const formRef = ref(null);
 const contractOptions = ref([]);
 const projectOptions = ref([]);
 const enterpriseOptions = ref([]);
-const customerOptions = ref([]);
 const deptOptions = ref([]);
 
 // 当前登录用户信息
@@ -220,7 +209,7 @@ const form = reactive({
   invoiceType: "",
   openTime: "",
   invoiceTitle: "",
-  supplierId: "",
+  supplierName: "",
   purchaseId: "",
   projectId: "",
   remark: "",
@@ -233,7 +222,7 @@ const rules = {
   amount: [{ required: true, message: "请输入发票金额", trigger: "blur" }],
   invoiceType: [{ required: true, message: "请选择发票类型", trigger: "change" }],
   invoiceTitle: [{ required: true, message: "请选择发票抬头", trigger: "change" }],
-  supplierId: [{ required: true, message: "请选择供应商", trigger: "change" }],
+  supplierName: [{ required: true, message: "请输入开票主体", trigger: "blur" }],
 };
 
 /** 获取合同列表 */
@@ -257,13 +246,6 @@ function getEnterpriseList() {
   });
 }
 
-/** 获取客户列表 */
-function getCustomerList() {
-  getCustomerPageList({ pageNum: 1, pageSize: 100 }).then((response) => {
-    customerOptions.value = response.rows || [];
-  });
-}
-
 /** 获取部门树 */
 function getDeptTree() {
   deptTreeSelect().then((response) => {
@@ -279,7 +261,7 @@ function resetForm() {
   form.invoiceType = "";
   form.openTime = "";
   form.invoiceTitle = "";
-  form.supplierId = "";
+  form.supplierName = "";
   form.purchaseId = "";
   form.projectId = "";
   form.remark = "";
@@ -296,7 +278,7 @@ function setFormData(data) {
   form.invoiceType = data.invoiceType !== undefined && data.invoiceType !== null ? String(data.invoiceType) : "";
   form.openTime = data.openTime || "";
   form.invoiceTitle = data.invoiceTitle || "";
-  form.supplierId = data.supplierId || "";
+  form.supplierName = data.supplierName || "";
   form.purchaseId = data.purchaseId || "";
   form.projectId = data.projectId || "";
   form.remark = data.remark || "";
@@ -325,7 +307,6 @@ onMounted(() => {
   getContractList();
   getProjectList();
   getEnterpriseList();
-  getCustomerList();
   getDeptTree();
 });
 

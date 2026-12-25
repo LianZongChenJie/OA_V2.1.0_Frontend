@@ -218,6 +218,24 @@
         </el-button>
       </el-col>
     </el-row>
+
+    <!-- 发票上传（支持多选） -->
+    <div class="form-section-title">发票上传</div>
+    <el-row :gutter="20">
+      <el-col :span="24">
+        <el-form-item label="发票文件" prop="attachments">
+          <UploadAttachmentList
+            v-model="form.attachments"
+            :disabled="readonly"
+            :limit="20"
+            batch-upload
+            :upload-request="handleBatchUpload"
+            :before-remove="handleBeforeRemove"
+            @downloadApi="downFiles"
+          />
+        </el-form-item>
+      </el-col>
+    </el-row>
   </el-form>
 </template>
 
@@ -228,9 +246,12 @@ import { getPageList as getEnterprisePageList } from "@/api/base/common/business
 import { getList as getLoanList, getDetail as getLoanDetail } from "@/api/financial/cashAdvance";
 import { getPageList as getProjectList } from "@/api/project/itemList";
 import { getPageList as getReimbursementCateList } from "@/api/finance/reimbursement";
+import { uploadAttachment, deleteAttachment } from "@/api/financial/reimbursement";
 import useUserStore from "@/store/modules/user";
 import { Plus } from "@element-plus/icons-vue";
 import { fetchGeneratedCode } from "@/utils/docNumber";
+import UploadAttachmentList from "@/components/UploadAttachmentList/index.vue";
+import { downloadFile } from "@/utils/download";
 
 const userStore = useUserStore();
 
@@ -288,6 +309,7 @@ const form = reactive({
       adminId: ""
     }
   ],
+  attachments: [],
 });
 
 // 验证规则
@@ -306,7 +328,7 @@ function getEnterpriseList() {
 
 /** 获取借支列表（用于冲抵借支） */
 function getLoanOptions() {
-  getLoanList({ pageNum: 1, pageSize: 200,checkStatus:2 }).then((response) => {
+  getLoanList({ pageNum: 1, pageSize: 200, checkStatus: 2, backStatus: 0 }).then((response) => {
     loanOptions.value = response.rows || [];
   });
 }
@@ -401,6 +423,7 @@ function resetForm() {
       adminId: userStore.id
     }
   ];
+  form.attachments = [];
   formRef.value?.clearValidate();
 }
 
@@ -445,6 +468,55 @@ function setFormData(data) {
         adminId: form.info.adminId
       }
     ];
+  }
+
+  // 发票文件回显：优先用后端返回的 attachmentFiles，兼容 attachments / fileIds
+  if (Array.isArray(data.attachmentFiles)) {
+    form.attachments = data.attachmentFiles;
+  } else if (Array.isArray(data.attachments)) {
+    form.attachments = data.attachments;
+  } else if (data.fileIds) {
+    form.attachments = String(data.fileIds)
+      .split(",")
+      .map((id) => id.trim())
+      .filter(Boolean)
+      .map((id) => ({ id: Number(id) || id, fileName: `发票文件 ${id}` }));
+  } else {
+    form.attachments = [];
+  }
+}
+
+/** 发票文件下载 */
+const downFiles = (file) => {
+  if (!file.id) {
+    ElMessage.warning("文件ID不存在");
+    return;
+  }
+  const baseUrl = import.meta.env.VITE_APP_BASE_API || "";
+  const url = baseUrl + `/finance/expense/attachment/download/${file.id}`;
+  downloadFile(url, file.fileName || file.name || "下载文件").catch(() => {
+    ElMessage.error("下载失败");
+  });
+};
+
+/** 批量上传发票附件：一次请求以多个 files 字段提交 */
+async function handleBatchUpload(files) {
+  const formData = new FormData();
+  files.forEach((file) => formData.append("files", file));
+  const res = await uploadAttachment(formData);
+  const data = res?.data ?? res;
+  const list = Array.isArray(data) ? data : [data].filter(Boolean);
+  return list.map((item) => ({ ...item, _isNewUpload: true }));
+}
+
+/** 删除发票附件（已入库的附件同步删除后端记录） */
+async function handleBeforeRemove(file) {
+  if (!file?.id) return true;
+  try {
+    await deleteAttachment(file.id);
+    return true;
+  } catch (error) {
+    return false;
   }
 }
 

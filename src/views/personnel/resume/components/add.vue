@@ -42,8 +42,7 @@
             <el-input
               v-model="form.phone"
               :disabled="isView"
-              placeholder="请输入11位手机号"
-              maxlength="11"
+              placeholder="请输入手机号"
             />
           </el-form-item>
         </el-col>
@@ -203,17 +202,6 @@ const dialogTitle = computed(() => {
   return isView.value ? "查看简历" : isEdit.value ? "编辑简历" : "新增简历";
 });
 
-// 手机号校验规则
-const validatePhone = (rule, value, callback) => {
-  if (!value) {
-    callback(new Error("请输入手机号"));
-  } else if (!/^1[3-9]\d{9}$/.test(value)) {
-    callback(new Error("请输入正确的11位手机号码"));
-  } else {
-    callback();
-  }
-};
-
 // 身份证号校验规则
 const validateIdCard = (rule, value, callback) => {
   if (!value) {
@@ -231,7 +219,7 @@ const validateIdCard = (rule, value, callback) => {
 
 const rules = {
   name: [{ required: true, message: "请输入姓名", trigger: "blur" }],
-  phone: [{ required: true, validator: validatePhone, trigger: "blur" }],
+  phone: [{ required: true, message: "请输入手机号", trigger: "blur" }],
   idcard: [{ required: true, validator: validateIdCard, trigger: "blur" }],
   city: [{ required: true, message: "请选择所在城市", trigger: "change" }],
   age: [{ required: true, message: "请输入年龄", trigger: "blur" }],

@@ -22,7 +22,7 @@ export const statConfig = {
   loan: {
     title: '借支记录',
     columns: [
-      { fieldName: 'id', label: 'ID号', width: 90, minWidth: 80, align: 'center' },
+      { fieldName: 'id', label: '序号', type: 'index', width: 90, minWidth: 80, align: 'center' },
       { fieldName: 'cost', label: '借支金额(元)', width: 130, minWidth: 110, align: 'right', format: money },
       { fieldName: 'payStatus', label: '打款状态', width: 100, align: 'center', searchable: { type: 'select', dictKey: 'cash_pay_status', fieldName: 'payStatus', placeholder: '请选择打款状态', label: '打款状态', order: 1 } },
       { fieldName: 'balanceCost', label: '已冲抵金额(元)', width: 140, minWidth: 110, align: 'right', format: money },
@@ -70,7 +70,7 @@ export const statConfig = {
   expense: {
     title: '报销记录',
     columns: [
-      { fieldName: 'id', label: 'ID号', width: 90, align: 'center' },
+      { fieldName: 'id', label: '序号', type: 'index', width: 90, align: 'center' },
       { fieldName: 'cost', label: '报销总金额(元)', width: 140, align: 'right', format: money },
       { fieldName: 'payStatus', label: '打款状态', width: 100, align: 'center', searchable: { type: 'select', dictKey: 'cash_pay_status', fieldName: 'payStatus', placeholder: '请选择打款状态', label: '打款状态', order: 4 } },
       { fieldName: 'balanceCost', label: '借支冲抵金额(元)', width: 150, minWidth: 110, align: 'right', format: money },
@@ -110,7 +110,7 @@ export const statConfig = {
   invoice: {
     title: '开票记录',
     columns: [
-      { fieldName: 'id', label: 'ID号', width: 90, align: 'center' },
+      { fieldName: 'id', label: '序号', type: 'index', width: 90, align: 'center' },
       { fieldName: 'invoiceTitle', label: '发票抬头', minWidth: 200 },
       { fieldName: 'amount', label: '发票金额(元)', width: 130, align: 'right', format: money },
       { fieldName: 'invoiceType', label: '开票类型', width: 110, align: 'center', searchable: { type: 'select', dictKey: 'invoice_type', fieldName: 'invoiceType', placeholder: '请选择开票类型', label: '开票类型', order: 1 } },
@@ -148,8 +148,8 @@ export const statConfig = {
   ticket: {
     title: '收票记录',
     columns: [
-      { fieldName: 'id', label: 'ID号', width: 90, align: 'center' },
-      { fieldName: 'customerName', label: '供应商[发票主体]', minWidth: 200 },
+      { fieldName: 'id', label: '序号', type: 'index', width: 90, align: 'center' },
+      { fieldName: 'supplierName', label: '开票主体', minWidth: 200 },
       { fieldName: 'amount', label: '发票金额(元)', width: 130, align: 'right', format: money },
       { fieldName: 'invoiceType', label: '开票类型', width: 110, align: 'center', searchable: { type: 'select', dictKey: 'invoice_type', fieldName: 'invoiceType', placeholder: '请选择开票类型', label: '开票类型', order: 1 } },
       { fieldName: 'checkStatus', label: '审批状态', width: 100, align: 'center', searchable: { type: 'select', dictKey: 'check_status', fieldName: 'checkStatus', placeholder: '请选择审批状态', label: '审批状态', order: 2 } },
@@ -163,7 +163,7 @@ export const statConfig = {
     dictMap: { invoiceType: 'invoice_type', checkStatus: 'check_status', openStatus: 'open_status', payStatus: 'receipt_pay_status' },
     detailFields: [
       { label: '编号', fieldName: 'id' },
-      { label: '供应商[发票主体]', fieldName: 'customerName', span: 2 },
+      { label: '开票主体', fieldName: 'supplierName', span: 2 },
       { label: '发票金额(元)', fieldName: 'amount', format: money },
       { label: '开票类型', fieldName: 'invoiceType', dictKey: 'invoice_type' },
       { label: '审批状态', fieldName: 'checkStatus', dictKey: 'check_status' },
@@ -184,7 +184,7 @@ export const statConfig = {
   income: {
     title: '回款记录',
     columns: [
-      { fieldName: 'id', label: 'ID号', width: 90, align: 'center' },
+      { fieldName: 'id', label: '序号', type: 'index', width: 90, align: 'center' },
       { fieldName: 'amount', label: '回款金额(元)', width: 130, align: 'right', format: money },
       { fieldName: 'enterTime', label: '回款时间', width: 130, format: dateOnly },
       { fieldName: 'invoiceId', label: '发票Id', width: 100, align: 'center' },
@@ -214,7 +214,7 @@ export const statConfig = {
   payment: {
     title: '付款记录',
     columns: [
-      { fieldName: 'id', label: 'ID号', width: 90, align: 'center' },
+      { fieldName: 'id', label: '序号', type: 'index', width: 90, align: 'center' },
       { fieldName: 'amount', label: '付款金额(元)', width: 130, align: 'right', format: money },
       { fieldName: 'payTime', label: '付款时间', width: 130, format: dateOnly },
       { fieldName: 'code', label: '发票编码', width: 130 },

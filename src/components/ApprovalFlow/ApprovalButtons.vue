@@ -32,6 +32,8 @@ const props = defineProps({
   currentData: { type: Object, default: null },
   approvalFlowRef: { type: Object, default: null },
   showSubmitApproval: { type: Boolean, default: true },
+  // 打款接口，默认借支打款；收票/付款等模块可传入自己的打款接口
+  payApi: { type: Function, default: null },
 });
 
 const emit = defineEmits(["success", "closeDialog"]);
@@ -187,7 +189,7 @@ function handlePay() {
   proxy.$modal
     .confirm("确认打款吗？")
     .then(() => {
-      pay({ id: info.id }).then(() => {
+      (props.payApi || pay)({ id: info.id }).then(() => {
         proxy.$modal.msgSuccess("打款成功");
         emit("closeDialog");
         emit("success");

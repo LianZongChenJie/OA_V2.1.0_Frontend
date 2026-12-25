@@ -43,3 +43,29 @@ export function getDetail(id) {
   })
 }
 
+// 批量上传报销附件（form-data 中多个 files 字段）
+export function uploadAttachment(data) {
+  return request({
+    url: '/finance/expense/attachment/upload/batch',
+    method: 'post',
+    data
+  })
+}
+
+// 保存报销附件关联（raw-json 数组）
+export function saveAttachment(data) {
+  return request({
+    url: '/finance/expense/attachment',
+    method: 'post',
+    data
+  })
+}
+
+// 删除报销附件
+export function deleteAttachment(id) {
+  return request({
+    url: `/finance/expense/attachment/${id}`,
+    method: 'delete'
+  })
+}
+

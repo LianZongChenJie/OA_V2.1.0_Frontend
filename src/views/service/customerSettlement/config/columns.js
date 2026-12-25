@@ -9,7 +9,7 @@ const formatAmount = (value) => {
 
 const formatDays = formatAmount
 
-// 表格列：严格按图片 16 列
+// 表格列：按图片 16 列 + 新增「应出勤（天）」
 export const columns = [
   { fieldName: 'seq', label: '序号', width: 80, minWidth: 70, align: 'center' },
   { fieldName: 'statYear', label: '年度', width: 90, minWidth: 80, align: 'center' },
@@ -19,6 +19,14 @@ export const columns = [
   { fieldName: 'positionName', label: '职位', width: 120, minWidth: 100 },
   { fieldName: 'levelName', label: '级别', width: 100, minWidth: 90 },
   { fieldName: 'unitPrice', label: '单价（元）', width: 130, minWidth: 120, align: 'right', format: formatAmount },
+  {
+    fieldName: 'shouldAttendanceDays',
+    label: '应出勤（天）',
+    width: 120,
+    minWidth: 110,
+    align: 'right',
+    format: formatDays
+  },
   {
     fieldName: 'actualAttendanceDays',
     label: '实际出勤（天）',

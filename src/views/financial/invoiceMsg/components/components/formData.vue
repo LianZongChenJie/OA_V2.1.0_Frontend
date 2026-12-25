@@ -48,22 +48,22 @@
       </el-col>
     </el-row>
 
-    <!-- 第二行：企业主体 -->
+    <!-- 第二行：客户名称 -->
     <el-row :gutter="20">
       <el-col :span="12">
-        <el-form-item label="企业主体" prop="invoiceSubject">
+        <el-form-item label="客户名称" prop="invoiceSubject">
           <el-select
             v-model="form.invoiceSubject"
             :disabled="readonly"
-            placeholder="请选择企业主体"
+            placeholder="请选择客户名称"
             clearable
             filterable
             style="width: 100%"
           >
             <el-option
-              v-for="item in enterpriseOptions"
+              v-for="item in customerOptions"
               :key="item.id"
-              :label="item.title"
+              :label="item.name"
               :value="item.id"
             />
           </el-select>
@@ -232,10 +232,10 @@
 </template>
 
 <script setup name="InvoiceFormData">
-import { ref, reactive, watch, getCurrentInstance, onMounted } from "vue";
+import { ref, reactive, watch, nextTick, getCurrentInstance, onMounted } from "vue";
 import { getPageList as getContractPageList } from "@/api/contract/salesContract";
 import { getPageList as getProjectPageList } from "@/api/project/itemList";
-import { getPageList as getEnterprisePageList, getDetail as getEnterpriseDetail } from "@/api/base/common/businessEntity/index.js";
+import { getPageList as getCustomerPageList, getDetail as getCustomerDetail } from "@/api/customer/list";
 import { deptTreeSelect } from "@/api/system/user.js";
 import useUserStore from "@/store/modules/user";
 
@@ -263,7 +263,7 @@ const formRef = ref(null);
 // 下拉选项数据
 const contractOptions = ref([]);
 const projectOptions = ref([]);
-const enterpriseOptions = ref([]);
+const customerOptions = ref([]);
 const deptOptions = ref([]);
 
 // 当前登录用户信息
@@ -303,21 +303,27 @@ const rules = {
   amount: [{ required: true, message: "请输入发票金额", trigger: "blur" }],
 };
 
-// 监听企业主体选择，自动回填发票信息
+// 监听客户名称选择，按客户最新字段自动回填发票信息
+let suppressSubjectWatch = false;
 watch(() => form.invoiceSubject, (newVal) => {
+  if (suppressSubjectWatch || props.readonly) return;
   if (newVal) {
-    getEnterpriseDetail(newVal).then((res) => {
-      const data = res.data;
-      form.invoiceTitle = data.title || "";
+    getCustomerDetail(newVal).then((res) => {
+      // 请求返回时客户可能已切换，避免回填错客户信息
+      if (String(form.invoiceSubject) !== String(newVal)) return;
+      const data = res.data || res || {};
+      form.invoiceTitle = data.name || "";
       form.invoiceTax = data.taxNum || "";
       form.invoiceAddress = data.address || "";
-      form.invoiceBank = data.bank || "";
-      form.invoiceAccount = data.bankSn || "";
+      form.invoicePhone = data.mobile || "";
+      form.invoiceBank = data.taxBank || "";
+      form.invoiceAccount = data.taxBanksn || "";
     });
   } else {
     form.invoiceTitle = "";
     form.invoiceTax = "";
     form.invoiceAddress = "";
+    form.invoicePhone = "";
     form.invoiceBank = "";
     form.invoiceAccount = "";
   }
@@ -337,10 +343,10 @@ function getProjectList() {
   });
 }
 
-/** 获取企业主体列表 */
-function getEnterpriseList() {
-  getEnterprisePageList({ pageNum: 1, pageSize: 20 }).then((response) => {
-    enterpriseOptions.value = response.rows || [];
+/** 获取客户列表 */
+function getCustomerList() {
+  getCustomerPageList({ pageNum: 1, pageSize: 1000 }).then((response) => {
+    customerOptions.value = response.rows || [];
   });
 }
 
@@ -353,6 +359,7 @@ function getDeptTree() {
 
 /** 重置表单 */
 function resetForm() {
+  suppressSubjectWatch = true;
   form.id = undefined;
   form.types = "";
   form.invoiceType = "";
@@ -371,10 +378,14 @@ function resetForm() {
   form.adminId = currentUserInfo.value.userId;
   form.did = currentUserInfo.value.deptId;
   formRef.value?.clearValidate();
+  nextTick(() => {
+    suppressSubjectWatch = false;
+  });
 }
 
 /** 填充表单数据 */
 function setFormData(data) {
+  suppressSubjectWatch = true;
   form.id = data.id;
   form.types = data.types !== undefined && data.types !== null ? String(data.types) : "";
   form.invoiceType = data.invoiceType !== undefined && data.invoiceType !== null ? String(data.invoiceType) : "";
@@ -393,6 +404,9 @@ function setFormData(data) {
   form.adminId = data.adminId || "";
   // did 始终设置为当前登录人所在的部门
   form.did = currentUserInfo.value.deptId;
+  nextTick(() => {
+    suppressSubjectWatch = false;
+  });
 }
 
 /** 获取表单数据 */
@@ -417,7 +431,7 @@ onMounted(() => {
   setCurrentUserInfo();
   getContractList();
   getProjectList();
-  getEnterpriseList();
+  getCustomerList();
   getDeptTree();
 });
 

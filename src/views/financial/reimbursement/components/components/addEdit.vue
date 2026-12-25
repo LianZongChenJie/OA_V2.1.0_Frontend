@@ -35,7 +35,7 @@
 
 <script setup name="AddEditSalesContract">
 import { ref, computed, getCurrentInstance, nextTick } from "vue";
-import { add, edit } from "@/api/financial/reimbursement";
+import { add, edit, saveAttachment } from "@/api/financial/reimbursement";
 import ApprovalFlow from "@/components/ApprovalFlow/index.vue";
 import ApprovalNodes from "@/components/ApprovalFlow/ApprovalNodes.vue";
 import RecordSteps from "@/components/RecordSteps/index.vue";
@@ -136,59 +136,78 @@ function openEdit(data) {
 }
 
 /** 提交表单 */
-function handleSubmit() {
-  formDataRef.value?.formRef.validate((valid) => {
-    if (valid) {
-      const formData = formDataRef.value?.getFormData();
+async function handleSubmit() {
+  try {
+    await formDataRef.value?.formRef.validate();
+  } catch {
+    return;
+  }
 
-      // 计算报销总金额
-      const totalCost = formData.interfix.reduce((sum, item) => {
-        return sum + (Number(item.amount) || 0);
-      }, 0);
+  const formData = formDataRef.value?.getFormData();
 
-      // 转换为后端需要的扁平化格式
-      const submitData = {
-        adminId: formData.info.adminId,
-        did: formData.info.did,
-        subjectId: formData.info.subjectId,
-        code: formData.info.code,
-        expenseTime: formData.info.expenseTime,
-        projectId: formData.info.projectId,
-        loanId: formData.info.loanId,
-        loanTitle: formData.info.loanTitle,
-        loanCode: formData.info.loanCode,
-        cost: totalCost,
-        interfix: formData.interfix.map(item => ({
-          amount: item.amount,
-          cateId: item.cateId,
-          remarks: item.remarks,
-          adminId: item.adminId
-        }))
-      };
+  // 计算报销总金额
+  const totalCost = formData.interfix.reduce((sum, item) => {
+    return sum + (Number(item.amount) || 0);
+  }, 0);
 
-      // 编辑时添加 id
-      if (isEdit.value && formData.id) {
-        submitData.id = formData.id;
-      }
+  // 转换为后端需要的扁平化格式
+  const submitData = {
+    adminId: formData.info.adminId,
+    did: formData.info.did,
+    subjectId: formData.info.subjectId,
+    code: formData.info.code,
+    expenseTime: formData.info.expenseTime,
+    projectId: formData.info.projectId,
+    loanId: formData.info.loanId,
+    loanTitle: formData.info.loanTitle,
+    loanCode: formData.info.loanCode,
+    cost: totalCost,
+    fileIds: (formData.attachments || []).filter(f => f.id).map(f => f.id).join(","),
+    interfix: formData.interfix.map(item => ({
+      amount: item.amount,
+      cateId: item.cateId,
+      remarks: item.remarks,
+      adminId: item.adminId
+    }))
+  };
 
-      const apiMethod = isEdit.value ? edit : add;
-      const successMsg = isEdit.value ? "编辑成功" : "新增成功";
+  // 编辑时添加 id
+  if (isEdit.value && formData.id) {
+    submitData.id = formData.id;
+  }
 
-      apiMethod(submitData).then((res) => {
-        // 新增保存成功后，将生成的编号与业务单据关联
-        if (!isEdit.value) {
-          bindGeneratedNo({
-            res,
-            name: submitData.code,
-            businessName: formDataRef.value?.docNumberTitle,
-          });
-        }
-        proxy.$modal.msgSuccess(successMsg);
-        dialogVisible.value = false;
-        emit("success");
+  const apiMethod = isEdit.value ? edit : add;
+  const successMsg = isEdit.value ? "编辑成功" : "新增成功";
+
+  try {
+    const res = await apiMethod(submitData);
+    // 报销单接口返回 expenseId（兼容 data 为 id 或对象）
+    const expenseId = res?.data?.id ?? res?.data ?? submitData.id;
+    const attachmentList = (formData.attachments || [])
+      .filter(f => f._isNewUpload && f.fileName && f.filePath)
+      .map(f => ({
+        expenseId,
+        fileName: f.fileName,
+        filePath: f.filePath
+      }));
+    if (attachmentList.length > 0 && expenseId) {
+      await saveAttachment(attachmentList);
+    }
+
+    // 新增保存成功后，将生成的编号与业务单据关联
+    if (!isEdit.value) {
+      bindGeneratedNo({
+        res,
+        name: submitData.code,
+        businessName: formDataRef.value?.docNumberTitle,
       });
     }
-  });
+    proxy.$modal.msgSuccess(successMsg);
+    dialogVisible.value = false;
+    emit("success");
+  } catch (error) {
+    // 请求拦截器已统一提示错误
+  }
 }
 
 const emit = defineEmits(["success"]);

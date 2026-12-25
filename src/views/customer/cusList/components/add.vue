@@ -17,7 +17,7 @@
       <!-- 基础信息 -->
       <div class="form-section-title">基础信息</div>
 
-      <!-- 第一行：客户名称 + 客户来源 -->
+      <!-- 客户名称 + 客户来源 -->
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="客户名称" prop="name">
@@ -48,7 +48,51 @@
         </el-col>
       </el-row>
 
-      <!-- 第二行：联系地址 -->
+      <!-- 纳税人识别号 + 开户行 -->
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="纳税人识别号" prop="taxNum">
+            <el-input
+              v-model="form.taxNum"
+              placeholder="请输入纳税人识别号"
+              :disabled="isView"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="开户行" prop="taxBank">
+            <el-input
+              v-model="form.taxBank"
+              placeholder="请输入开户行"
+              :disabled="isView"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+
+      <!-- 银行账号 + 联系方式 -->
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="银行账号" prop="taxBanksn">
+            <el-input
+              v-model="form.taxBanksn"
+              placeholder="请输入银行账号"
+              :disabled="isView"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="联系方式" prop="mobile">
+            <el-input
+              v-model="form.mobile"
+              placeholder="请输入联系方式"
+              :disabled="isView"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+
+      <!-- 联系地址 -->
       <el-row :gutter="20">
         <el-col :span="24">
           <el-form-item label="联系地址" prop="address">
@@ -61,7 +105,7 @@
         </el-col>
       </el-row>
 
-      <!-- 第三行：所属行业 + 客户等级 -->
+      <!-- 所属行业 + 客户等级 -->
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="所属行业" prop="industryId">
@@ -101,7 +145,7 @@
         </el-col>
       </el-row>
 
-      <!-- 第四行：归属员工 + 归属部门 -->
+      <!-- 归属员工 + 归属部门 -->
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="归属员工" prop="belongUid">
@@ -134,7 +178,7 @@
         </el-col>
       </el-row>
 
-      <!-- 第五行：共享员工 + 客户状态 -->
+      <!-- 共享员工 + 客户状态 -->
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="共享员工" prop="shareIds">
@@ -176,7 +220,7 @@
         </el-col>
       </el-row>
 
-      <!-- 第六行：客户介绍 -->
+      <!-- 客户介绍 -->
       <el-row :gutter="20">
         <el-col :span="24">
           <el-form-item label="客户介绍" prop="content">
@@ -191,7 +235,7 @@
         </el-col>
       </el-row>
 
-      <!-- 第七行：备注 -->
+      <!-- 备注 -->
       <el-row :gutter="20">
         <el-col :span="24">
           <el-form-item label="备注" prop="remark">
@@ -209,7 +253,7 @@
       <!-- 首要联系人 -->
       <div class="form-section-title">首要联系人</div>
 
-      <!-- 第八行：名称 + 联系电话 -->
+      <!-- 名称 + 联系电话 -->
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="名称" prop="contactInfo.name">
@@ -231,7 +275,7 @@
         </el-col>
       </el-row>
 
-      <!-- 第九行：性别 + 邮箱 -->
+      <!-- 性别 + 邮箱 -->
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="性别" prop="contactInfo.sex">
@@ -253,7 +297,7 @@
         </el-col>
       </el-row>
 
-      <!-- 第十行：微信 + QQ -->
+      <!-- 微信 + QQ -->
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="微信" prop="contactInfo.wechat">
@@ -275,7 +319,7 @@
         </el-col>
       </el-row>
 
-      <!-- 第十一行：网名 -->
+      <!-- 网名 -->
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="网名" prop="contactInfo.nickname">
@@ -297,7 +341,7 @@
         </el-col>
       </el-row>
 
-      <!-- 第十二行：所属职位 + 生日 -->
+      <!-- 所属职位 + 生日 -->
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="所属职位" prop="contactInfo.position">
@@ -322,7 +366,7 @@
         </el-col>
       </el-row>
 
-      <!-- 第十三行：所属区域 -->
+      <!-- 所属区域 -->
       <el-row :gutter="20">
         <el-col :span="24">
           <el-form-item label="所属区域" prop="contactInfo.address">
@@ -391,6 +435,10 @@ const form = reactive({
   id: undefined,
   name: "",
   sourceId: "",
+  taxNum: "",
+  taxBank: "",
+  taxBanksn: "",
+  mobile: "",
   address: "",
   industryId: "",
   gradeId: "",
@@ -422,20 +470,6 @@ const dialogTitle = computed(() => {
   return isEdit.value ? "编辑客户" : "新增客户";
 });
 
-// 手机号校验
-const validateMobile = (rule, value, callback) => {
-  if (!value) {
-    callback(new Error("请输入联系电话"));
-  } else {
-    const reg = /^1[3-9]\d{9}$/;
-    if (!reg.test(value)) {
-      callback(new Error("请输入正确的手机号格式"));
-    } else {
-      callback();
-    }
-  }
-};
-
 // 邮箱校验
 const validateEmail = (rule, value, callback) => {
   if (value) {
@@ -453,13 +487,15 @@ const validateEmail = (rule, value, callback) => {
 const rules = {
   name: [{ required: true, message: "请输入客户名称", trigger: "blur" }],
   sourceId: [{ required: true, message: "请选择客户来源", trigger: "change" }],
-  address: [{ required: true, message: "请输入联系地址", trigger: "blur" }],
+  taxNum: [{ required: true, message: "请输入纳税人识别号", trigger: "blur" }],
+  taxBank: [{ required: true, message: "请输入开户行", trigger: "blur" }],
+  taxBanksn: [{ required: true, message: "请输入银行账号", trigger: "blur" }],
   industryId: [{ required: true, message: "请选择所属行业", trigger: "change" }],
   gradeId: [{ required: true, message: "请选择客户等级", trigger: "change" }],
   content: [{ required: true, message: "请输入客户介绍", trigger: "blur" }],
   "contactInfo.name": [{ required: true, message: "请输入名称", trigger: "blur" }],
   "contactInfo.mobile": [
-    { required: true, validator: validateMobile, trigger: "blur" },
+    { required: true, message: "请输入联系电话", trigger: "blur" },
   ],
   "contactInfo.email": [{ validator: validateEmail, trigger: "blur" }],
 };
@@ -472,6 +508,10 @@ function reset() {
   form.id = undefined;
   form.name = "";
   form.sourceId = "";
+  form.taxNum = "";
+  form.taxBank = "";
+  form.taxBanksn = "";
+  form.mobile = "";
   form.address = "";
   form.industryId = "";
   form.gradeId = "";
@@ -557,6 +597,10 @@ function openEdit(formData) {
     form.id = data.id;
     form.name = data.name || "";
     form.sourceId = data.sourceId || "";
+    form.taxNum = data.taxNum || "";
+    form.taxBank = data.taxBank || "";
+    form.taxBanksn = data.taxBanksn || "";
+    form.mobile = data.mobile || "";
     form.address = data.address || "";
     form.industryId = data.industryId || "";
     form.gradeId = data.gradeId || "";
@@ -602,6 +646,10 @@ function openView(formData) {
     form.id = data.id;
     form.name = data.name || "";
     form.sourceId = data.sourceId || "";
+    form.taxNum = data.taxNum || "";
+    form.taxBank = data.taxBank || "";
+    form.taxBanksn = data.taxBanksn || "";
+    form.mobile = data.mobile || "";
     form.address = data.address || "";
     form.industryId = data.industryId || "";
     form.gradeId = data.gradeId || "";

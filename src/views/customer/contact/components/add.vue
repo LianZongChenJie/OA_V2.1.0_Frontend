@@ -98,20 +98,6 @@ const dialogTitle = computed(() => {
   return isEdit.value ? "编辑联系人" : "新增联系人";
 });
 
-// 手机号校验
-const validateMobile = (rule, value, callback) => {
-  if (!value) {
-    callback(new Error("请输入手机号"));
-  } else {
-    const reg = /^1[3-9]\d{9}$/;
-    if (!reg.test(value)) {
-      callback(new Error("请输入正确的手机号格式"));
-    } else {
-      callback();
-    }
-  }
-};
-
 // 邮箱校验
 const validateEmail = (rule, value, callback) => {
   if (value) {
@@ -128,7 +114,7 @@ const validateEmail = (rule, value, callback) => {
 
 const rules = {
   name: [{ required: true, message: "请输入姓名", trigger: "blur" }],
-  mobile: [{ required: true, validator: validateMobile, trigger: "blur" }],
+  mobile: [{ required: true, message: "请输入手机号", trigger: "blur" }],
   email: [{ validator: validateEmail, trigger: "blur" }],
 };
 

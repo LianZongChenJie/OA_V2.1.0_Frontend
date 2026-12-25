@@ -1,6 +1,7 @@
 /**
  * 文号配置列配置（字段与接口契约对齐 /system/docNumRule）
  */
+import auth from '@/plugins/auth';
 
 // 文号规则类型：1 发文 / 2 收文
 export const CATE_OPTIONS = [
@@ -94,9 +95,10 @@ export const getColumns = () => [
   },
 ];
 
-export const getHeaderButs = (onAdd) => [
-  { label: '新增', type: 'primary', icon: 'plus', size: 'default', onClick: onAdd },
-];
+export const getHeaderButs = (onAdd) =>
+  auth.hasPermi('administration:docNumber:add')
+    ? [{ label: '新增', type: 'primary', icon: 'plus', size: 'default', onClick: onAdd }]
+    : [];
 
 export const getOperationColumn = (onGenerated, onEdit, onToggleStatus, onDelete) => ({
   label: '操作',
@@ -116,6 +118,7 @@ export const getOperationColumn = (onGenerated, onEdit, onToggleStatus, onDelete
       type: 'success',
       size: 'small',
       icon: 'edit',
+      isShow: () => auth.hasPermi('system:docNumRule:edit'),
       onClick: (row) => onEdit && onEdit(row),
     },
     {
@@ -123,7 +126,7 @@ export const getOperationColumn = (onGenerated, onEdit, onToggleStatus, onDelete
       type: 'danger',
       size: 'small',
       icon: 'lock',
-      isShow: (row) => Number(row.status) === 1,
+      isShow: (row) => auth.hasPermi('system:docNumRule:edit') && Number(row.status) === 1,
       onClick: (row) => onToggleStatus && onToggleStatus(row),
     },
     {
@@ -131,7 +134,7 @@ export const getOperationColumn = (onGenerated, onEdit, onToggleStatus, onDelete
       type: 'primary',
       size: 'small',
       icon: 'enable',
-      isShow: (row) => Number(row.status) === 0,
+      isShow: (row) => auth.hasPermi('system:docNumRule:edit') && Number(row.status) === 0,
       onClick: (row) => onToggleStatus && onToggleStatus(row),
     },
     {

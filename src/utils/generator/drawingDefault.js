@@ -18,16 +18,11 @@ export function initDrawingDefaultValue() {
       append: '',
       'prefix-icon': 'Cellphone',
       'suffix-icon': '',
-      maxlength: 11,
-      'show-word-limit': true,
       readonly: false,
       disabled: false,
       required: true,
       changeTag: true,
-      regList: [{
-        pattern: '/^1(3|4|5|7|8|9)\\d{9}$/',
-        message: '手机号格式错误'
-      }]
+      regList: []
     })
   }
 }
