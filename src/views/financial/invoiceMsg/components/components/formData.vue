@@ -298,6 +298,9 @@ const form = reactive({
 
 // 验证规则
 const rules = {
+  invoiceType: [{ required: true, message: "请选择发票类型", trigger: "change" }],
+  types: [{ required: true, message: "请选择主体类型", trigger: "change" }],
+  invoiceSubject: [{ required: true, message: "请选择客户名称", trigger: "change" }],
   invoiceTitle: [{ required: true, message: "请输入发票抬头", trigger: "blur" }],
   invoiceTax: [{ required: true, message: "请输入纳税人识别号", trigger: "blur" }],
   amount: [{ required: true, message: "请输入发票金额", trigger: "blur" }],

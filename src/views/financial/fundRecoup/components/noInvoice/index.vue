@@ -12,8 +12,8 @@
       <template #invoiceType="{ row }">
         <dict-tag :options="invoice_type" :value="Number(row.invoiceType)" />
       </template>
-      <template #checkStatus="{ row }">
-        <dict-tag :options="check_status" :value="Number(row.checkStatus)" />
+      <template #invoiceSubject="{ row }">
+        {{ resolveSubjectName(row.invoiceSubject) }}
       </template>
       <template #openStatus="{ row }">
         <dict-tag :options="open_status" :value="Number(row.openStatus)" />
@@ -31,10 +31,11 @@
   </div>
 </template>
 <script setup>
-import { reactive, ref, getCurrentInstance, watch, nextTick } from "vue";
+import { reactive, ref, getCurrentInstance, watch, nextTick, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import TableList from "@/components/tableList/index.vue";
 import { getPageList, getDetail, del } from "@/api/financial/invoiceMsg";
+import { getPageList as getEnterprisePageList } from "@/api/base/common/businessEntity/index.js";
 import { columns, getHeaderButs, getOperationColumn } from "./config/colums";
 import AddDialog from "./components/add.vue";
 import useUserStore from "@/store/modules/user";
@@ -52,9 +53,8 @@ const props = defineProps({
 
 const { proxy } = getCurrentInstance();
 const userStore = useUserStore();
-const { invoice_type, check_status, open_status, enter_status } = proxy.useDict(
+const { invoice_type, open_status, enter_status } = proxy.useDict(
   "invoice_type",
-  "check_status",
   "open_status",
   "enter_status",
 );
@@ -63,6 +63,25 @@ const route = useRoute();
 const router = useRouter();
 const tableList = ref(null);
 const addDialogRef = ref(null);
+const enterpriseOptions = ref([]);
+
+/** 加载企业主体列表，用于收款主体列显示名称 */
+function getEnterpriseList() {
+  getEnterprisePageList({ pageNum: 1, pageSize: 1000 }).then((response) => {
+    enterpriseOptions.value = response.rows || [];
+  });
+}
+
+/** 收款主体：接口存主体ID，匹配到则显示名称，否则原样展示 */
+function resolveSubjectName(value) {
+  if (value === undefined || value === null || value === "") return "-";
+  const found = enterpriseOptions.value.find((item) => String(item.id) === String(value));
+  return found?.title || value;
+}
+
+onMounted(() => {
+  getEnterpriseList();
+});
 
 /** 新增按钮操作 */
 function handleAdd() {

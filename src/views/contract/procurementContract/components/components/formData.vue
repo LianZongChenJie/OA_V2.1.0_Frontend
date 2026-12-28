@@ -101,23 +101,12 @@
     <!-- 第四行：供应商名称(乙方) + 供应商代表 -->
     <el-row :gutter="20">
       <el-col :span="12">
-        <el-form-item label="供应商名称(乙方)" prop="customerId">
-          <el-select
-            v-model="form.customerId"
+        <el-form-item label="供应商名称(乙方)" prop="supplier">
+          <el-input
+            v-model="form.supplier"
+            placeholder="请输入供应商名称(乙方)"
             :disabled="readonly"
-            placeholder="请选择供应商(乙方)"
-            clearable
-            filterable
-            style="width: 100%"
-            @change="handleCustomerChange"
-          >
-            <el-option
-              v-for="item in customerOptions"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id"
-            />
-          </el-select>
+          />
         </el-form-item>
       </el-col>
       <el-col :span="12">
@@ -320,7 +309,6 @@
 
 <script setup name="SalesContractFormData">
 import { ref, reactive, getCurrentInstance, onMounted } from "vue";
-import { getPageList as getCustomerPageList, getDetail as getCustomerDetail } from "@/api/customer/list/index.js";
 import { listUser } from "@/api/system/user.js";
 import { getPageList as getEnterprisePageList } from "@/api/base/common/businessEntity/index.js";
 import { getPageList as getClassifyPageList } from "@/api/base/contract/classify/index.js";
@@ -352,7 +340,6 @@ const formRef = ref(null);
 // 下拉选项数据
 const userOptions = ref([]);
 const enterpriseOptions = ref([]);
-const customerOptions = ref([]);
 const classifyOptions = ref([]);
 
 // 表单数据
@@ -364,8 +351,7 @@ const form = reactive({
   subjectId: "",
   cateId: "",
   contractTime: [],
-  customerId: "",
-  customer: "",
+  supplier: "",
   contactName: "",
   contactAddress: "",
   contactMobile: "",
@@ -395,8 +381,8 @@ const rules = {
   contractTime: [
     { required: true, message: "请选择合同时间", trigger: "change" },
   ],
-  customerId: [
-    { required: true, message: "请选择供应商名称(乙方)", trigger: "change" },
+  supplier: [
+    { required: true, message: "请输入供应商名称(乙方)", trigger: "blur" },
   ],
   contactName: [
     { required: true, message: "请输入供应商代表", trigger: "blur" },
@@ -427,56 +413,11 @@ function getEnterpriseList() {
   });
 }
 
-/** 获取供应商列表 */
-function getCustomerList(query = {}) {
-  getCustomerPageList({ pageNum: 1, pageSize: 100, ...query }).then(
-    (response) => {
-      customerOptions.value = response.rows || [];
-    },
-  );
-}
-
 /** 获取合同分类列表 */
 function getClassifyList() {
   getClassifyPageList({ pageNum: 1, pageSize: 100 }).then((response) => {
     classifyOptions.value = response.rows || [];
   });
-}
-
-/** 客户选择变更：回填客户名称、代表、地址、联系方式 */
-function handleCustomerChange(customerId) {
-  if (!customerId) {
-    form.customerId = "";
-    form.customer = "";
-    form.contactName = "";
-    form.contactAddress = "";
-    form.contactMobile = "";
-    return;
-  }
-  const selectedCustomer = customerOptions.value.find(
-    (item) => item.id === customerId,
-  );
-  const fillFromCustomer = (data = {}) => {
-    if (String(form.customerId) !== String(customerId)) return;
-    const contact = data.contactInfo || {};
-    form.customer = data.name || selectedCustomer?.name || "";
-    form.contactName =
-      data.contactName || contact.name || selectedCustomer?.contactName || "";
-    form.contactAddress =
-      data.address || contact.address || selectedCustomer?.address || "";
-    form.contactMobile =
-      data.contactMobile ||
-      data.mobile ||
-      contact.mobile ||
-      selectedCustomer?.contactMobile ||
-      selectedCustomer?.mobile ||
-      "";
-  };
-  // 先用列表已有数据回填，再拉详情补全（列表可能不含联系人等信息）
-  fillFromCustomer(selectedCustomer);
-  getCustomerDetail(customerId).then((res) => {
-    fillFromCustomer(res.data || res || {});
-  }).catch(() => {});
 }
 
 /** 重置表单 */
@@ -488,8 +429,7 @@ function resetForm() {
   form.subjectId = "";
   form.cateId = "";
   form.contractTime = [];
-  form.customerId = "";
-  form.customer = "";
+  form.supplier = "";
   form.contactName = "";
   form.contactAddress = "";
   form.contactMobile = "";
@@ -532,8 +472,7 @@ function setFormData(data) {
   if (data.startTime || data.endTime) {
     form.contractTime = [data.startTime || "", data.endTime || ""];
   }
-  form.customerId = data.customerId || "";
-  form.customer = data.customer || "";
+  form.supplier = data.supplier || data.customer || "";
   form.contactName = data.contactName || "";
   form.contactAddress = data.contactAddress || "";
   form.contactMobile = data.contactMobile || "";
@@ -568,7 +507,6 @@ function getFormData() {
 onMounted(() => {
   getUserList();
   getEnterpriseList();
-  getCustomerList();
   getClassifyList();
 });
 

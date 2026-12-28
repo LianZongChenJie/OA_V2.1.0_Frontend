@@ -27,27 +27,16 @@ export const columns = [
   },
   {
     fieldName: 'amount',
-    label: '预回款金额(元)',
-    width: "10%",
-    minWidth: 110,
+    label: '回款金额(元)',
+    width: "14%",
+    minWidth: 140,
     align: 'right',
   },
   {
-    fieldName: 'checkStatus',
-    label: '审批状态',
+    fieldName: 'invoiceSubject',
+    label: '收款主体',
     width: "15%",
-    minWidth: 100,
-    align: 'center',
-    isDict: true,
-    dict: 'check_status',
-    searchable: {
-      type: 'select',
-      dictKey: 'check_status',
-      fieldName: 'checkStatus',
-      placeholder: '请选择审批状态',
-      label: '审批状态',
-      order: 2,
-    },
+    minWidth: 140,
   },
   {
     fieldName: 'checkName',
@@ -93,7 +82,7 @@ export const getOperationColumn = (onEdit, onView, onDelete, currentUserId) => {
         label: '编辑',
         type: 'success',
         size: 'small',
-        isShow: (row) => [0, 3, 4].includes(Number(row.checkStatus)) && Number(row.adminId) === Number(currentUserId),
+        isShow: (row) => Number(row.adminId) === Number(currentUserId),
         onClick: (row) => {
           onEdit && onEdit(row);
         },
@@ -112,7 +101,6 @@ export const getOperationColumn = (onEdit, onView, onDelete, currentUserId) => {
         label: '删除',
         type: 'danger',
         size: 'small',
-        isShow: (row) => [0, 3, 4].includes(Number(row.checkStatus)),
         onClick: (row) => {
           onDelete && onDelete(row);
         },

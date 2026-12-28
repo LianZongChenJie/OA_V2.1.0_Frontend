@@ -5,15 +5,15 @@
     :rules="readonly ? {} : rules"
     label-width="120px"
   >
-    <!-- 第一行：预回款金额 + 收款主体 -->
+    <!-- 第一行：回款金额 + 收款主体 -->
     <el-row :gutter="20">
       <el-col :span="12">
-        <el-form-item label="预回款金额" prop="amount">
+        <el-form-item label="回款金额" prop="amount">
           <el-input-number
             v-model="form.amount"
             :min="0"
             :precision="2"
-            placeholder="请输入预回款金额"
+            placeholder="请输入回款金额"
             :disabled="readonly"
             style="width: 100%; padding-right: 30px"
           />
@@ -204,7 +204,7 @@ const form = reactive({
 const rules = {
   types: [{ required: true, message: "请选择付款主体类型", trigger: "change" }],
   invoiceTax: [{ required: true, message: "请输入纳税人识别号", trigger: "blur" }],
-  amount: [{ required: true, message: "请输入预回款金额", trigger: "blur" }],
+  amount: [{ required: true, message: "请输入回款金额", trigger: "blur" }],
   invoiceSubject: [{ required: true, message: "请选择收款主体", trigger: "change" }],
 };
 

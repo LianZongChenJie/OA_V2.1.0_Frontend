@@ -488,8 +488,6 @@ const rules = {
   name: [{ required: true, message: "请输入客户名称", trigger: "blur" }],
   sourceId: [{ required: true, message: "请选择客户来源", trigger: "change" }],
   taxNum: [{ required: true, message: "请输入纳税人识别号", trigger: "blur" }],
-  taxBank: [{ required: true, message: "请输入开户行", trigger: "blur" }],
-  taxBanksn: [{ required: true, message: "请输入银行账号", trigger: "blur" }],
   industryId: [{ required: true, message: "请选择所属行业", trigger: "change" }],
   gradeId: [{ required: true, message: "请选择客户等级", trigger: "change" }],
   content: [{ required: true, message: "请输入客户介绍", trigger: "blur" }],

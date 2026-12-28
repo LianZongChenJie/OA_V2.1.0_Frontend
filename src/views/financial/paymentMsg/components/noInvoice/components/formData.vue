@@ -3,7 +3,7 @@
     ref="formRef"
     :model="form"
     :rules="readonly ? {} : rules"
-    label-width="150px"
+    label-width="120px"
   >
     <!-- 收票信息 -->
     <div class="form-section-title">付款信息</div>
@@ -46,6 +46,27 @@
               :value="item.id"
             />
           </el-select>
+        </el-form-item>
+      </el-col>
+    </el-row>
+    <!-- 开户行 + 银行账号 -->
+    <el-row :gutter="20">
+      <el-col :span="12">
+        <el-form-item label="开户行" prop="invoiceBank">
+          <el-input
+            v-model="form.invoiceBank"
+            placeholder="请输入开户行"
+            :disabled="readonly"
+          />
+        </el-form-item>
+      </el-col>
+      <el-col :span="12">
+        <el-form-item label="银行账号" prop="invoiceAccount">
+          <el-input
+            v-model="form.invoiceAccount"
+            placeholder="请输入银行账号"
+            :disabled="readonly"
+          />
         </el-form-item>
       </el-col>
     </el-row>
@@ -168,6 +189,8 @@ const form = reactive({
   id: undefined,
   amount: undefined,
   invoiceTitle: "",
+  invoiceBank: "",
+  invoiceAccount: "",
   supplierId: "",
   purchaseId: "",
   projectId: "",
@@ -182,6 +205,8 @@ const form = reactive({
 const rules = {
   amount: [{ required: true, message: "请输入付款金额", trigger: "blur" }],
   invoiceTitle: [{ required: true, message: "请选择付款方", trigger: "change" }],
+  invoiceBank: [{ required: true, message: "请输入开户行", trigger: "blur" }],
+  invoiceAccount: [{ required: true, message: "请输入银行账号", trigger: "blur" }],
   supplierId: [{ required: true, message: "请选择收款方", trigger: "change" }],
 };
 
@@ -218,6 +243,8 @@ function resetForm() {
   form.id = undefined;
   form.amount = undefined;
   form.invoiceTitle = "";
+  form.invoiceBank = "";
+  form.invoiceAccount = "";
   form.supplierId = "";
   form.purchaseId = "";
   form.projectId = "";
@@ -234,6 +261,8 @@ function setFormData(data) {
   form.id = data.id;
   form.amount = data.amount || undefined;
   form.invoiceTitle = data.invoiceTitle || "";
+  form.invoiceBank = data.invoiceBank || "";
+  form.invoiceAccount = data.invoiceAccount || "";
   form.supplierId = data.supplierId || "";
   form.purchaseId = data.purchaseId || "";
   form.projectId = data.projectId || "";
