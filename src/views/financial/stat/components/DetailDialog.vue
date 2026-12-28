@@ -45,9 +45,11 @@
       <el-descriptions :column="2" border size="small">
         <el-descriptions-item label="审批状态">
           <dict-tag
+            v-if="statusValue !== undefined"
             :options="dictOptions.check_status || []"
-            :value="data.checkStatus === null || data.checkStatus === undefined ? undefined : Number(data.checkStatus)"
+            :value="statusValue"
           />
+          <span v-else>{{ approval.statusText || '-' }}</span>
         </el-descriptions-item>
         <el-descriptions-item label="当前审批人">
           {{ approval.currentApprover || '-' }}
@@ -134,6 +136,11 @@ const approval = computed(() => ({
 }))
 
 const offsetRecords = computed(() => props.data?.offsetRecords || [])
+// 借支等主单据直接返回 checkStatus，回款/付款等子记录取关联单据的审批状态
+const statusValue = computed(() => {
+  const value = props.data?.checkStatus ?? approval.value.checkStatus
+  return value === null || value === undefined || value === '' ? undefined : Number(value)
+})
 const offsetDetailVisible = ref(false)
 const currentOffsetRecord = ref(null)
 

@@ -109,8 +109,9 @@ export function printStatApprovalSheet(data, exportUser, options = {}) {
     : `<tr><td colspan="4" style="text-align:center;color:#999">暂无审批记录</td></tr>`
 
   const applicant = data?.adminName || data?.userName || '申请人'
-  const fileName = `${fileDate(data?.createTime)}${applicant}提交的${sheetTitle}_${Math.floor(Date.now() / 1000)}.pdf`
-  const statusText = dictLabel('check_status', data?.checkStatus)
+  const applyTime = data?.createTime || data?.applyTime
+  const fileName = `${fileDate(applyTime)}${applicant}提交的${sheetTitle}_${Math.floor(Date.now() / 1000)}.pdf`
+  const statusText = dictLabel('check_status', data?.checkStatus ?? approval.checkStatus)
     || data?.checkStatusLabel
     || approval.statusText
 
@@ -130,7 +131,7 @@ export function printStatApprovalSheet(data, exportUser, options = {}) {
     <table>
       ${detailRows.join('')}
       ${sectionRow('审批信息')}
-      ${row('申请人', applicantText(data), '申请时间', data?.createTime || data?.applyTime)}
+      ${row('申请人', applicantText(data), '申请时间', applyTime)}
       ${row('审核状态', statusText, '抄送人', approval.copyUser)}
       ${sectionRow('审批记录')}
       <tr>
