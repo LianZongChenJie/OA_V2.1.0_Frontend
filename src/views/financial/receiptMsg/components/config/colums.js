@@ -11,8 +11,18 @@ export const columns = [
   },
   {
     fieldName: 'supplierName',
-    label: '开票主体',
+    label: '收款方',
     minWidth: 200,
+  },
+  {
+    fieldName: 'invoiceBank',
+    label: '开户行',
+    minWidth: 160,
+  },
+  {
+    fieldName: 'invoiceAccount',
+    label: '银行账号',
+    minWidth: 180,
   },
   {
     fieldName: 'amount',

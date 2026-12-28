@@ -22,10 +22,20 @@ export const columns = [
     minWidth: 120,
   },
   {
-    fieldName: 'customerName',
-    label: '供应商[发票主体]',
+    fieldName: 'supplierName',
+    label: '收款方',
     minWidth: 200,
     width: "20%",
+  },
+  {
+    fieldName: 'invoiceBank',
+    label: '开户行',
+    minWidth: 160,
+  },
+  {
+    fieldName: 'invoiceAccount',
+    label: '银行账号',
+    minWidth: 180,
   },
 
   {

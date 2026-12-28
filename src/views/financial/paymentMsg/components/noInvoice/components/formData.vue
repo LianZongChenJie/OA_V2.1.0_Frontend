@@ -8,7 +8,7 @@
     <!-- 收票信息 -->
     <div class="form-section-title">付款信息</div>
 
-    <!-- 收款方 + 付款方 -->
+    <!-- 付款方 + 收款方 -->
     <el-row :gutter="20">
       <el-col :span="12">
         <el-form-item label="付款方" prop="invoiceTitle">
@@ -30,22 +30,13 @@
         </el-form-item>
       </el-col>
       <el-col :span="12">
-        <el-form-item label="收款方" prop="supplierId">
-          <el-select
-            v-model="form.supplierId"
+        <el-form-item label="收款方" prop="supplierName">
+          <el-input
+            v-model="form.supplierName"
             :disabled="readonly"
-            placeholder="请选择收款方"
+            placeholder="请输入收款方"
             clearable
-            filterable
-            style="width: 100%"
-          >
-            <el-option
-              v-for="item in customerOptions"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id"
-            />
-          </el-select>
+          />
         </el-form-item>
       </el-col>
     </el-row>
@@ -152,7 +143,6 @@ import { ref, reactive, onMounted } from "vue";
 import { getPageList as getContractPageList } from "@/api/contract/salesContract";
 import { getPageList as getProjectPageList } from "@/api/project/itemList";
 import { getPageList as getEnterprisePageList } from "@/api/base/common/businessEntity/index.js";
-import { getPageList as getCustomerPageList } from "@/api/customer/list";
 import useUserStore from "@/store/modules/user";
 
 const userStore = useUserStore();
@@ -176,7 +166,6 @@ const formRef = ref(null);
 const contractOptions = ref([]);
 const projectOptions = ref([]);
 const enterpriseOptions = ref([]);
-const customerOptions = ref([]);
 
 // 当前登录用户信息
 const currentUserInfo = ref({
@@ -191,7 +180,7 @@ const form = reactive({
   invoiceTitle: "",
   invoiceBank: "",
   invoiceAccount: "",
-  supplierId: "",
+  supplierName: "",
   purchaseId: "",
   projectId: "",
   remark: "",
@@ -205,9 +194,7 @@ const form = reactive({
 const rules = {
   amount: [{ required: true, message: "请输入付款金额", trigger: "blur" }],
   invoiceTitle: [{ required: true, message: "请选择付款方", trigger: "change" }],
-  invoiceBank: [{ required: true, message: "请输入开户行", trigger: "blur" }],
-  invoiceAccount: [{ required: true, message: "请输入银行账号", trigger: "blur" }],
-  supplierId: [{ required: true, message: "请选择收款方", trigger: "change" }],
+  supplierName: [{ required: true, message: "请输入收款方", trigger: "blur" }],
 };
 
 /** 获取合同列表 */
@@ -231,13 +218,6 @@ function getEnterpriseList() {
   });
 }
 
-/** 获取客户列表 */
-function getCustomerList() {
-  getCustomerPageList({ pageNum: 1, pageSize: 100 }).then((response) => {
-    customerOptions.value = response.rows || [];
-  });
-}
-
 /** 重置表单 */
 function resetForm() {
   form.id = undefined;
@@ -245,7 +225,7 @@ function resetForm() {
   form.invoiceTitle = "";
   form.invoiceBank = "";
   form.invoiceAccount = "";
-  form.supplierId = "";
+  form.supplierName = "";
   form.purchaseId = "";
   form.projectId = "";
   form.remark = "";
@@ -263,7 +243,7 @@ function setFormData(data) {
   form.invoiceTitle = data.invoiceTitle || "";
   form.invoiceBank = data.invoiceBank || "";
   form.invoiceAccount = data.invoiceAccount || "";
-  form.supplierId = data.supplierId || "";
+  form.supplierName = data.supplierName || "";
   form.purchaseId = data.purchaseId || "";
   form.projectId = data.projectId || "";
   form.remark = data.remark || "";
@@ -294,7 +274,6 @@ onMounted(() => {
   getContractList();
   getProjectList();
   getEnterpriseList();
-  getCustomerList();
 });
 
 // 暴露方法给父组件

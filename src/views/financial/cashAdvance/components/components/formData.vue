@@ -122,10 +122,34 @@
       </el-col>
     </el-row>
 
+    <!-- 第六行：开户行 + 银行账号 -->
+    <el-row :gutter="20">
+      <el-col :span="12">
+        <el-form-item label="开户行" prop="invoiceBank">
+          <el-input
+            v-model="form.invoiceBank"
+            placeholder="请输入开户行"
+            :disabled="readonly"
+            clearable
+          />
+        </el-form-item>
+      </el-col>
+      <el-col :span="12">
+        <el-form-item label="银行账号" prop="invoiceAccount">
+          <el-input
+            v-model="form.invoiceAccount"
+            placeholder="请输入银行账号"
+            :disabled="readonly"
+            clearable
+          />
+        </el-form-item>
+      </el-col>
+    </el-row>
+
     <!-- 借支理由 -->
     <div class="form-section-title">借支理由</div>
 
-    <!-- 第六行：借支理由 -->
+    <!-- 第七行：借支理由 -->
     <el-row :gutter="20">
       <el-col :span="24">
         <el-form-item label="借支理由" prop="content">
@@ -184,6 +208,8 @@ const form = reactive({
   types: "",
   planTime: "",
   balanceCost: undefined,
+  invoiceBank: "",
+  invoiceAccount: "",
   content: "",
 });
 
@@ -222,6 +248,8 @@ function resetForm() {
   form.types = "";
   form.planTime = "";
   form.balanceCost = undefined;
+  form.invoiceBank = "";
+  form.invoiceAccount = "";
   form.content = "";
   formRef.value?.clearValidate();
 }
@@ -241,6 +269,8 @@ function setFormData(data) {
     data.types !== undefined && data.types !== null ? String(data.types) : "";
   form.planTime = data.planTime || "";
   form.balanceCost = data.balanceCost ?? undefined;
+  form.invoiceBank = data.invoiceBank || "";
+  form.invoiceAccount = data.invoiceAccount || "";
   form.content = data.content || "";
 }
 

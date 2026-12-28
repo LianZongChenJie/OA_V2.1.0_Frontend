@@ -115,6 +115,16 @@ export const columns = [
     minWidth: 200,
   },
   {
+    fieldName: 'invoiceBank',
+    label: '开户行',
+    minWidth: 160,
+  },
+  {
+    fieldName: 'invoiceAccount',
+    label: '银行账号',
+    minWidth: 180,
+  },
+  {
     fieldName: 'checkName',
     label: '当前审核人',
     width: 120,

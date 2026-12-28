@@ -31,7 +31,7 @@
         :fields="config.detailFields"
         :data="detailData"
         :dict-options="detailDictOptions"
-        :show-approval="props.moduleKey === 'loan'"
+        :show-approval="true"
         :show-offset="props.moduleKey === 'loan'"
         @export="handleApprovalExport"
       />
@@ -52,6 +52,7 @@ import statConfig from '../config'
 import StatSummary from './StatSummary.vue'
 import DetailDialog from './DetailDialog.vue'
 import { printLoanApprovalSheet } from '../utils/approvalPrint'
+import { printStatApprovalSheet } from '../utils/statApprovalPrint'
 
 const props = defineProps({
   moduleKey: { type: String, required: true }
@@ -111,7 +112,7 @@ const config = computed(() => statConfig[props.moduleKey])
 const api = computed(() => apiMap[props.moduleKey])
 const permsPrefix = computed(() => `finance:stat:${props.moduleKey}`)
 const dictFields = computed(() => Object.keys(config.value.dictMap || {}))
-const dictKeys = computed(() => [...new Set(Object.values(config.value.dictMap || {}))])
+const dictKeys = computed(() => [...new Set([...Object.values(config.value.dictMap || {}), 'check_status'])])
 
 const dictRefs = dictKeys.value.length ? proxy.useDict(...dictKeys.value) : {}
 
@@ -278,7 +279,13 @@ async function handleExport() {
 }
 
 function handleApprovalExport() {
-  const success = printLoanApprovalSheet(detailData.value, userStore.nickName)
+  const success = props.moduleKey === 'loan'
+    ? printLoanApprovalSheet(detailData.value, userStore.nickName)
+    : printStatApprovalSheet(detailData.value, userStore.nickName, {
+      title: config.value.title,
+      fields: config.value.detailFields,
+      dictOptions: detailDictOptions.value
+    })
   if (!success) proxy.$modal.msgError('请允许浏览器弹出窗口后再打印')
 }
 

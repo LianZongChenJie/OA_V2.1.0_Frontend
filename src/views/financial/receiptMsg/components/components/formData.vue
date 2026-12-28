@@ -67,7 +67,7 @@
       </el-col>
     </el-row>
 
-    <!-- 第三行：发票抬头 + 开票主体(供应商) -->
+    <!-- 第三行：发票抬头 + 收款方 -->
     <el-row :gutter="20">
       <el-col :span="12">
         <el-form-item label="发票抬头" prop="invoiceTitle">
@@ -89,11 +89,35 @@
         </el-form-item>
       </el-col>
       <el-col :span="12">
-        <el-form-item label="开票主体" prop="supplierName">
+        <el-form-item label="收款方" prop="supplierName">
           <el-input
             v-model="form.supplierName"
             :disabled="readonly"
-            placeholder="请输入开票主体"
+            placeholder="请输入收款方"
+            clearable
+          />
+        </el-form-item>
+      </el-col>
+    </el-row>
+
+    <!-- 第四行：开户行 + 银行账号 -->
+    <el-row :gutter="20">
+      <el-col :span="12">
+        <el-form-item label="开户行" prop="invoiceBank">
+          <el-input
+            v-model="form.invoiceBank"
+            :disabled="readonly"
+            placeholder="请输入开户行"
+            clearable
+          />
+        </el-form-item>
+      </el-col>
+      <el-col :span="12">
+        <el-form-item label="银行账号" prop="invoiceAccount">
+          <el-input
+            v-model="form.invoiceAccount"
+            :disabled="readonly"
+            placeholder="请输入银行账号"
             clearable
           />
         </el-form-item>
@@ -103,7 +127,7 @@
     <!-- 其他信息 -->
     <div class="form-section-title">其他信息</div>
 
-    <!-- 第四行：关联合同 + 关联项目 -->
+    <!-- 第五行：关联合同 + 关联项目 -->
     <el-row :gutter="20">
       <el-col :span="12">
         <el-form-item label="关联合同" prop="purchaseId">
@@ -145,7 +169,7 @@
       </el-col>
     </el-row>
 
-    <!-- 第五行：备注信息 -->
+    <!-- 第六行：备注信息 -->
     <el-row :gutter="20">
       <el-col :span="24">
         <el-form-item label="备注信息" prop="remark">
@@ -210,6 +234,8 @@ const form = reactive({
   openTime: "",
   invoiceTitle: "",
   supplierName: "",
+  invoiceBank: "",
+  invoiceAccount: "",
   purchaseId: "",
   projectId: "",
   remark: "",
@@ -222,7 +248,7 @@ const rules = {
   amount: [{ required: true, message: "请输入发票金额", trigger: "blur" }],
   invoiceType: [{ required: true, message: "请选择发票类型", trigger: "change" }],
   invoiceTitle: [{ required: true, message: "请选择发票抬头", trigger: "change" }],
-  supplierName: [{ required: true, message: "请输入开票主体", trigger: "blur" }],
+  supplierName: [{ required: true, message: "请输入收款方", trigger: "blur" }],
 };
 
 /** 获取合同列表 */
@@ -262,6 +288,8 @@ function resetForm() {
   form.openTime = "";
   form.invoiceTitle = "";
   form.supplierName = "";
+  form.invoiceBank = "";
+  form.invoiceAccount = "";
   form.purchaseId = "";
   form.projectId = "";
   form.remark = "";
@@ -279,6 +307,8 @@ function setFormData(data) {
   form.openTime = data.openTime || "";
   form.invoiceTitle = data.invoiceTitle || "";
   form.supplierName = data.supplierName || "";
+  form.invoiceBank = data.invoiceBank || "";
+  form.invoiceAccount = data.invoiceAccount || "";
   form.purchaseId = data.purchaseId || "";
   form.projectId = data.projectId || "";
   form.remark = data.remark || "";
