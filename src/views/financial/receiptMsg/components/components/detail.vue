@@ -44,6 +44,7 @@
         <ApprovalButtons
           :current-data="currentData"
           :approval-flow-ref="approvalFlowRef"
+          :pay-api="pay"
           @success="handleSuccess"
           @close-dialog="dialogVisible = false"
         />
@@ -63,6 +64,7 @@ import ApprovalNodes from "@/components/ApprovalFlow/ApprovalNodes.vue";
 import RecordSteps from "@/components/RecordSteps/index.vue";
 import FormData from "./formData.vue";
 import { getFlowNodes } from "@/api/common/approval";
+import { pay } from "@/api/financial/receiptMsg";
 
 const dialogVisible = ref(false);
 const formDataRef = ref(null);

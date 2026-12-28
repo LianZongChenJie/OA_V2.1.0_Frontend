@@ -25,8 +25,7 @@
 import { ref, getCurrentInstance, watch, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import TableList from "@/components/tableList/index.vue";
-import { getPageList, getDetail, del } from "@/api/financial/receiptMsg";
-import { pay } from "@/api/financial/cashAdvance";
+import { getPageList, getDetail, del, pay } from "@/api/financial/receiptMsg";
 import { columns, getHeaderButs, getOperationColumn } from "./config/colums";
 import AddDialog from "./components/add.vue";
 import useUserStore from "@/store/modules/user";

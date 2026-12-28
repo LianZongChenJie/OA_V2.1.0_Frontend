@@ -6,17 +6,20 @@ const USE_MOCK = false
 
 const resolve = (mockFn, config) => (USE_MOCK ? mockFn() : request(config))
 
+// 财务统计仅展示审批通过的数据，回款、付款按关联单据的审批状态过滤。
+const approvedQuery = (query = {}) => ({ ...query, checkStatus: 2 })
+
 export function getLoanRecordPage(query) {
   return resolve(
       () => mock.getPage('loan', query),
-      { url: '/finance/loan/list', method: 'get', params: query }
+      { url: '/finance/loan/list', method: 'get', params: approvedQuery(query) }
   )
 }
 
 export function getLoanRecordSummary(query) {
   return resolve(
       () => mock.getSummary('loan', query),
-      { url: '/finance/loan/summary', method: 'get', params: query }
+      { url: '/finance/loan/summary', method: 'get', params: approvedQuery(query) }
   )
 }
 
@@ -30,7 +33,7 @@ export function getLoanRecordDetail(id) {
 export function exportLoanRecord(query) {
   return resolve(
       () => mock.exportRows('loan', query),
-      { url: '/finance/loan/export', method: 'get', params: query, responseType: 'blob' }
+      { url: '/finance/loan/export', method: 'get', params: approvedQuery(query), responseType: 'blob' }
   )
 }
 
@@ -51,14 +54,14 @@ export function markLoanReturned(id) {
 export function getExpenseRecordPage(query) {
   return resolve(
       () => mock.getPage('expense', query),
-      { url: '/finance/expense/list', method: 'get', params: query }
+      { url: '/finance/expense/list', method: 'get', params: approvedQuery(query) }
   )
 }
 
 export function getExpenseRecordSummary(query) {
   return resolve(
       () => mock.getSummary('expense', query),
-      { url: '/finance/expense/summary', method: 'get', params: query }
+      { url: '/finance/expense/summary', method: 'get', params: approvedQuery(query) }
   )
 }
 
@@ -72,7 +75,7 @@ export function getExpenseRecordDetail(id) {
 export function exportExpenseRecord(query) {
   return resolve(
       () => mock.exportRows('expense', query),
-      { url: '/finance/expense/export', method: 'get', params: query, responseType: 'blob' }
+      { url: '/finance/expense/export', method: 'get', params: approvedQuery(query), responseType: 'blob' }
   )
 }
 
@@ -83,14 +86,14 @@ export function markExpensePaid(id) {
 export function getInvoiceRecordPage(query) {
   return resolve(
       () => mock.getPage('invoice', query),
-      { url: '/finance/invoice/list', method: 'get', params: query }
+      { url: '/finance/invoice/list', method: 'get', params: approvedQuery(query) }
   )
 }
 
 export function getInvoiceRecordSummary(query) {
   return resolve(
       () => mock.getSummary('invoice', query),
-      { url: '/finance/invoice/summary', method: 'get', params: query }
+      { url: '/finance/invoice/summary', method: 'get', params: approvedQuery(query) }
   )
 }
 
@@ -104,21 +107,21 @@ export function getInvoiceRecordDetail(id) {
 export function exportInvoiceRecord(query) {
   return resolve(
       () => mock.exportRows('invoice', query),
-      { url: '/finance/invoice/export', method: 'get', params: query, responseType: 'blob' }
+      { url: '/finance/invoice/export', method: 'get', params: approvedQuery(query), responseType: 'blob' }
   )
 }
 
 export function getTicketRecordPage(query) {
   return resolve(
       () => mock.getPage('ticket', query),
-      { url: '/finance/ticket/list', method: 'get', params: query }
+      { url: '/finance/ticket/list', method: 'get', params: approvedQuery(query) }
   )
 }
 
 export function getTicketRecordSummary(query) {
   return resolve(
       () => mock.getSummary('ticket', query),
-      { url: '/finance/ticket/summary', method: 'get', params: query }
+      { url: '/finance/ticket/summary', method: 'get', params: approvedQuery(query) }
   )
 }
 
@@ -132,21 +135,21 @@ export function getTicketRecordDetail(id) {
 export function exportTicketRecord(query) {
   return resolve(
       () => mock.exportRows('ticket', query),
-      { url: '/finance/ticket/export', method: 'get', params: query, responseType: 'blob' }
+      { url: '/finance/ticket/export', method: 'get', params: approvedQuery(query), responseType: 'blob' }
   )
 }
 
 export function getIncomeRecordPage(query) {
   return resolve(
       () => mock.getPage('income', query),
-      { url: '/finance/income/list', method: 'get', params: query }
+      { url: '/finance/income/list', method: 'get', params: approvedQuery(query) }
   )
 }
 
 export function getIncomeRecordSummary(query) {
   return resolve(
       () => mock.getSummary('income', query),
-      { url: '/finance/income/summary', method: 'get', params: query }
+      { url: '/finance/income/summary', method: 'get', params: approvedQuery(query) }
   )
 }
 
@@ -160,21 +163,21 @@ export function getIncomeRecordDetail(id) {
 export function exportIncomeRecord(query) {
   return resolve(
       () => mock.exportRows('income', query),
-      { url: '/finance/income/export', method: 'get', params: query, responseType: 'blob' }
+      { url: '/finance/income/export', method: 'get', params: approvedQuery(query), responseType: 'blob' }
   )
 }
 
 export function getPaymentRecordPage(query) {
   return resolve(
       () => mock.getPage('payment', query),
-      { url: '/finance/payment/list', method: 'get', params: query }
+      { url: '/finance/payment/list', method: 'get', params: approvedQuery(query) }
   )
 }
 
 export function getPaymentRecordSummary(query) {
   return resolve(
       () => mock.getSummary('payment', query),
-      { url: '/finance/payment/summary', method: 'get', params: query }
+      { url: '/finance/payment/summary', method: 'get', params: approvedQuery(query) }
   )
 }
 
@@ -188,6 +191,6 @@ export function getPaymentRecordDetail(id) {
 export function exportPaymentRecord(query) {
   return resolve(
       () => mock.exportRows('payment', query),
-      { url: '/finance/payment/export', method: 'get', params: query, responseType: 'blob' }
+      { url: '/finance/payment/export', method: 'get', params: approvedQuery(query), responseType: 'blob' }
   )
 }
