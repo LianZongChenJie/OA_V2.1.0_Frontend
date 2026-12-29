@@ -8,7 +8,7 @@
     @close="handleClose"
   >
     <div>
-      <FormData ref="formDataRef" :readonly="false" />
+      <FormData ref="formDataRef" :readonly="false" :is-edit="isEdit" />
 
       <!-- 审批记录（当 checkStatus != 0 且存在 records 时显示） -->
       <template

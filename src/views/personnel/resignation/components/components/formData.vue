@@ -155,15 +155,26 @@ import { ref, reactive, onMounted, watch } from "vue";
 import { listUser } from "@/api/system/user.js";
 import DeptCascader from "@/components/DeptCascader/index.vue";
 import useUserStore from "@/store/modules/user";
+import auth from "@/plugins/auth.js";
 
 const userStore = useUserStore();
 
-defineProps({
+const props = defineProps({
   readonly: {
     type: Boolean,
     default: false,
   },
+  isEdit: {
+    type: Boolean,
+    default: false,
+  },
 });
+
+// HR（group_21 / group_9）与管理员可代他人提交离职申请
+const canProxyResignation = () =>
+  auth.hasRole("admin") ||
+  auth.hasRoleOr(["group_21", "group_9"]) ||
+  auth.hasPermiOr(["group_21", "group_9"]);
 
 const formRef = ref(null);
 
@@ -198,7 +209,23 @@ const form = reactive(getInitialForm());
 
 // 验证规则
 const rules = {
-  uid: [{ required: true, message: "请选择离职员工", trigger: "change" }],
+  uid: [
+    { required: true, message: "请选择离职员工", trigger: "change" },
+    {
+      validator: (rule, value, callback) => {
+        if (props.isEdit || canProxyResignation()) return callback();
+        if (
+          value !== undefined &&
+          value !== null &&
+          String(value) !== String(userStore.id)
+        ) {
+          return callback(new Error("离职员工只能本人提交"));
+        }
+        callback();
+      },
+      trigger: "change",
+    },
+  ],
   did: [{ required: true, message: "请选择所在部门", trigger: "change" }],
   quitTime: [{ required: true, message: "请选择离职日期", trigger: "change" }],
   leadAdminId: [
