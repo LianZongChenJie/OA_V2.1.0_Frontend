@@ -472,9 +472,11 @@ const dialogTitle = computed(() => {
 
 // 邮箱校验
 const validateEmail = (rule, value, callback) => {
-  if (value) {
+  // 纯空白（如后端返回一串空格）视为未填写，避免被误判为格式错误
+  const email = value ? String(value).trim() : '';
+  if (email) {
     const reg = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    if (!reg.test(value)) {
+    if (!reg.test(email)) {
       callback(new Error("请输入正确的邮箱格式"));
     } else {
       callback();
@@ -618,7 +620,7 @@ function openEdit(formData) {
         name: data.contactInfo.name || "",
         mobile: data.contactInfo.mobile || "",
         sex: data.contactInfo.sex ?? 0,
-        email: data.contactInfo.email || "",
+        email: (data.contactInfo.email || "").trim(),
         wechat: data.contactInfo.wechat || "",
         qq: data.contactInfo.qq || "",
         nickname: data.contactInfo.nickname || "",
@@ -667,7 +669,7 @@ function openView(formData) {
         name: data.contactInfo.name || "",
         mobile: data.contactInfo.mobile || "",
         sex: data.contactInfo.sex ?? 0,
-        email: data.contactInfo.email || "",
+        email: (data.contactInfo.email || "").trim(),
         wechat: data.contactInfo.wechat || "",
         qq: data.contactInfo.qq || "",
         nickname: data.contactInfo.nickname || "",
@@ -690,6 +692,13 @@ function handleSubmit() {
         ...form,
         shareIds: Array.isArray(form.shareIds) ? form.shareIds.join(",") : form.shareIds,
       };
+      // 提交前去除邮箱首尾空白，避免把空格当有效值传给后端/触发格式校验
+      if (submitData.contactInfo) {
+        submitData.contactInfo = {
+          ...submitData.contactInfo,
+          email: (submitData.contactInfo.email || "").trim(),
+        };
+      }
 
       const apiMethod = isEdit.value ? edit : add;
       const successMsg = isEdit.value ? "编辑成功" : "新增成功";

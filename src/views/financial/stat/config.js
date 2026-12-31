@@ -34,7 +34,9 @@ export const statConfig = {
       { fieldName: 'content', label: '借支理由', minWidth: 180 },
       { fieldName: 'payName', label: '打款人', width: 100 },
       { fieldName: 'payTime', label: '打款确认时间', width: 170, format: dateTime },
-      { fieldName: 'createTime', label: '申请时间', width: 170, format: dateTime }
+      { fieldName: 'createTime', label: '申请时间', width: 170, format: dateTime },
+      { fieldName: 'invoiceBank', label: '开户行', minWidth: 160 },
+      { fieldName: 'invoiceAccount', label: '银行账号', width: 150 }
     ],
     dictMap: {
       checkStatus: 'check_status',
@@ -59,7 +61,9 @@ export const statConfig = {
       { label: '已冲抵金额', fieldName: 'balanceCost', format: money },
       { label: '归还状态', fieldName: 'backStatus', dictKey: 'cash_back_status' },
       { label: '归还经手人', fieldName: 'backName' },
-      { label: '归还时间', fieldName: 'backTime' }
+      { label: '归还时间', fieldName: 'backTime' },
+      { label: '开户行', fieldName: 'invoiceBank' },
+      { label: '银行账号', fieldName: 'invoiceAccount' }
     ],
     summaryFields: [
       { label: '记录数', fieldName: 'totalCount', type: 'count' },
@@ -82,7 +86,9 @@ export const statConfig = {
       { fieldName: 'incomeMonth', label: '入账月份', width: 110 },
       { fieldName: 'createTime', label: '录入时间', width: 170, format: dateTime },
       { fieldName: 'payName', label: '打款人', width: 100 },
-      { fieldName: 'payTime', label: '打款时间', width: 160, format: dateOnly }
+      { fieldName: 'payTime', label: '打款时间', width: 160, format: dateOnly },
+      { fieldName: 'invoiceBank', label: '开户行', minWidth: 160 },
+      { fieldName: 'invoiceAccount', label: '银行账号', width: 150 }
     ],
     dictMap: { checkStatus: 'check_status', payStatus: 'cash_pay_status' },
     detailFields: [
@@ -98,7 +104,9 @@ export const statConfig = {
       { label: '打款状态', fieldName: 'payStatus', dictKey: 'cash_pay_status' },
       { label: '打款人', fieldName: 'payName' },
       { label: '打款时间', fieldName: 'payTime' },
-      { label: '录入时间', fieldName: 'createTime' }
+      { label: '录入时间', fieldName: 'createTime' },
+      { label: '开户行', fieldName: 'invoiceBank' },
+      { label: '银行账号', fieldName: 'invoiceAccount' }
     ],
     summaryFields: [
       { label: '记录数', fieldName: 'recordCount', type: 'count' },
@@ -121,7 +129,9 @@ export const statConfig = {
       { fieldName: 'openName', label: '开票人', width: 100 },
       { fieldName: 'openTime', label: '开票日期', width: 130, format: dateOnly },
       { fieldName: 'code', label: '开票号码', width: 150 },
-      { fieldName: 'createTime', label: '申请时间', width: 170, format: dateTime }
+      { fieldName: 'createTime', label: '申请时间', width: 170, format: dateTime },
+      { fieldName: 'invoiceBank', label: '开户行', minWidth: 160 },
+      { fieldName: 'invoiceAccount', label: '银行账号', width: 150 }
     ],
     dictMap: { invoiceType: 'invoice_type', checkStatus: 'check_status', enterStatus: 'enter_status', openStatus: 'open_status' },
     detailFields: [
@@ -136,7 +146,9 @@ export const statConfig = {
       { label: '开票人', fieldName: 'openName' },
       { label: '开票日期', fieldName: 'openTime' },
       { label: '开票号码', fieldName: 'code' },
-      { label: '申请时间', fieldName: 'createTime' }
+      { label: '申请时间', fieldName: 'createTime' },
+      { label: '开户行', fieldName: 'invoiceBank' },
+      { label: '银行账号', fieldName: 'invoiceAccount' }
     ],
     summaryFields: [
       { label: '记录数', fieldName: 'recordCount', type: 'count' },
@@ -158,7 +170,9 @@ export const statConfig = {
       { fieldName: 'openTime', label: '收票时间', width: 130, format: dateOnly },
       { fieldName: 'code', label: '发票号码', width: 150 },
       { fieldName: 'payStatus', label: '付款状态', width: 110, align: 'center' },
-      { fieldName: 'createTime', label: '录入时间', width: 170, format: dateTime }
+      { fieldName: 'createTime', label: '录入时间', width: 170, format: dateTime },
+      { fieldName: 'invoiceBank', label: '开户行', minWidth: 160 },
+      { fieldName: 'invoiceAccount', label: '银行账号', width: 150 }
     ],
     dictMap: { invoiceType: 'invoice_type', checkStatus: 'check_status', openStatus: 'open_status', payStatus: 'receipt_pay_status' },
     detailFields: [
@@ -172,7 +186,9 @@ export const statConfig = {
       { label: '付款状态', fieldName: 'payStatus', dictKey: 'receipt_pay_status' },
       { label: '收票时间', fieldName: 'openTime' },
       { label: '发票号码', fieldName: 'code' },
-      { label: '录入时间', fieldName: 'createTime' }
+      { label: '录入时间', fieldName: 'createTime' },
+      { label: '开户行', fieldName: 'invoiceBank' },
+      { label: '银行账号', fieldName: 'invoiceAccount' }
     ],
     summaryFields: [
       { label: '记录数', fieldName: 'recordCount', type: 'count' },
@@ -192,7 +208,9 @@ export const statConfig = {
       { fieldName: 'userName', label: '申请人', width: 110 },
       { fieldName: 'deptName', label: '申请部门', width: 110 },
       { fieldName: 'createTime', label: '发票申请时间', width: 170, format: dateTime },
-      { fieldName: 'remarks', label: '备注信息', minWidth: 180 }
+      { fieldName: 'remarks', label: '备注信息', minWidth: 180 },
+      { fieldName: 'invoiceBank', label: '开户行', minWidth: 160 },
+      { fieldName: 'invoiceAccount', label: '银行账号', width: 150 }
     ],
     dictMap: {},
     detailFields: [
@@ -204,7 +222,9 @@ export const statConfig = {
       { label: '申请人', fieldName: 'userName' },
       { label: '申请部门', fieldName: 'deptName' },
       { label: '发票申请时间', fieldName: 'createTime' },
-      { label: '备注信息', fieldName: 'remarks', span: 2 }
+      { label: '备注信息', fieldName: 'remarks', span: 2 },
+      { label: '开户行', fieldName: 'invoiceBank' },
+      { label: '银行账号', fieldName: 'invoiceAccount' }
     ],
     summaryFields: [
       { label: '记录数', fieldName: 'recordCount', type: 'count' },
@@ -222,7 +242,9 @@ export const statConfig = {
       { fieldName: 'adminName', label: '申请人', width: 110 },
       { fieldName: 'deptName', label: '申请部门', width: 110 },
       { fieldName: 'applyTime', label: '发票申请时间', width: 170, format: dateTime },
-      { fieldName: 'remarks', label: '备注信息', minWidth: 180 }
+      { fieldName: 'remarks', label: '备注信息', minWidth: 180 },
+      { fieldName: 'invoiceBank', label: '开户行', minWidth: 160 },
+      { fieldName: 'invoiceAccount', label: '银行账号', width: 150 }
     ],
     dictMap: {},
     detailFields: [
@@ -234,7 +256,9 @@ export const statConfig = {
       { label: '申请人', fieldName: 'adminName' },
       { label: '申请部门', fieldName: 'deptName' },
       { label: '发票申请时间', fieldName: 'applyTime' },
-      { label: '备注信息', fieldName: 'remarks', span: 2 }
+      { label: '备注信息', fieldName: 'remarks', span: 2 },
+      { label: '开户行', fieldName: 'invoiceBank' },
+      { label: '银行账号', fieldName: 'invoiceAccount' }
     ],
     summaryFields: [
       { label: '记录数', fieldName: 'recordCount', type: 'count' },

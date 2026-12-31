@@ -99,6 +99,7 @@ export function printLoanApprovalSheet(data, exportUser) {
       ${row('借支主题', data?.title, '借支企业主体', data?.companyName)}
       ${row('借支类型', data?.typesText || data?.types, '借支编号', data?.id)}
       ${row('借支金额', money(data?.cost), '预计归还日期', dateOnly(data?.planTime))}
+      ${row('开户行', data?.invoiceBank, '银行账号', data?.invoiceAccount)}
       ${fullRow('借支理由', data?.content)}
       ${sectionRow('审批信息')}
       ${row('申请人', applicantText(data), '申请时间', data?.createTime)}
