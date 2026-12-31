@@ -703,6 +703,9 @@ const data = reactive({
     nickName: [
       { required: true, message: "员工姓名不能为空", trigger: "blur" },
     ],
+    deptId: [
+      { required: true, message: "归属部门不能为空", trigger: "change" },
+    ],
     password: [
       { required: true, message: "登录密码不能为空", trigger: "blur" },
       {

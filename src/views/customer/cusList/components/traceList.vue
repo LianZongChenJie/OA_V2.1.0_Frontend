@@ -24,6 +24,8 @@
         <el-table-column label="跟进时间" prop="followTimeStr" width="150" align="center" />
         <el-table-column label="联系人" prop="contactName" width="90" align="center" show-overflow-tooltip />
         <el-table-column label="联系电话" prop="contactPhone" width="120" align="center" show-overflow-tooltip />
+        <el-table-column label="职位" prop="position" width="100" align="center" show-overflow-tooltip />
+        <el-table-column label="部门" prop="department" width="120" align="center" show-overflow-tooltip />
         <el-table-column label="跟进方式" width="90" align="center">
           <template #default="{ row }">
             <el-tag
@@ -114,6 +116,12 @@
         </el-form-item>
         <el-form-item label="联系电话" prop="contactPhone">
           <el-input v-model="traceForm.contactPhone" placeholder="请输入联系电话" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="职位" prop="position">
+          <el-input v-model="traceForm.position" placeholder="请输入职位" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="部门" prop="department">
+          <el-input v-model="traceForm.department" placeholder="请输入部门" style="width: 100%" />
         </el-form-item>
         <el-form-item label="当前阶段" prop="stage">
           <el-select v-model="traceForm.stage" placeholder="请选择当前阶段" clearable style="width: 100%">
@@ -232,6 +240,8 @@ const traceForm = reactive({
   contactName: "",
   types: undefined,
   contactPhone: "",
+  position: "",
+  department: "",
   stage: undefined,
   followTime: new Date(),
   nextTime: undefined,
@@ -287,6 +297,8 @@ async function handleEdit(row) {
   traceForm.contactName = data.contactName || "";
   traceForm.types = data.types ? Number(data.types) : undefined;
   traceForm.contactPhone = data.contactPhone || "";
+  traceForm.position = data.position || "";
+  traceForm.department = data.department || "";
   traceForm.stage = data.stage ? Number(data.stage) : undefined;
   traceForm.followTime = data.followTime ? new Date(Number(data.followTime) * 1000) : new Date();
   traceForm.nextTime = data.nextTime ? new Date(Number(data.nextTime) * 1000) : undefined;
@@ -320,6 +332,8 @@ async function handleSave() {
     contactName: traceForm.contactName,
     types: Number(traceForm.types),
     contactPhone: traceForm.contactPhone,
+    position: traceForm.position,
+    department: traceForm.department,
     stage: traceForm.stage ? Number(traceForm.stage) : 0,
     followTime: Math.floor(new Date(traceForm.followTime).getTime() / 1000),
     nextTime: Math.floor(new Date(traceForm.nextTime).getTime() / 1000),
@@ -359,6 +373,8 @@ function resetForm() {
   traceForm.contactName = "";
   traceForm.types = undefined;
   traceForm.contactPhone = "";
+  traceForm.position = "";
+  traceForm.department = "";
   traceForm.stage = undefined;
   traceForm.followTime = new Date();
   traceForm.nextTime = undefined;
