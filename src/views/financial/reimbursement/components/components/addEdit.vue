@@ -161,6 +161,8 @@ async function handleSubmit() {
     loanId: formData.info.loanId,
     loanTitle: formData.info.loanTitle,
     loanCode: formData.info.loanCode,
+    invoiceBank: formData.info.invoiceBank,
+    invoiceAccount: formData.info.invoiceAccount,
     cost: totalCost,
     fileIds: (formData.attachments || []).filter(f => f.id).map(f => f.id).join(","),
     interfix: formData.interfix.map(item => ({

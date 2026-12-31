@@ -128,6 +128,30 @@
       </el-col>
     </el-row>
 
+    <!-- 第五行：开户行 + 银行账号 -->
+    <el-row :gutter="20">
+      <el-col :span="12">
+        <el-form-item label="开户行" prop="info.invoiceBank">
+          <el-input
+            v-model="form.info.invoiceBank"
+            placeholder="请输入开户行"
+            :disabled="readonly"
+            clearable
+          />
+        </el-form-item>
+      </el-col>
+      <el-col :span="12">
+        <el-form-item label="银行账号" prop="info.invoiceAccount">
+          <el-input
+            v-model="form.info.invoiceAccount"
+            placeholder="请输入银行账号"
+            :disabled="readonly"
+            clearable
+          />
+        </el-form-item>
+      </el-col>
+    </el-row>
+
     <!-- 报销选项信息 -->
     <div class="form-section-title">报销选项信息</div>
 
@@ -300,6 +324,8 @@ const form = reactive({
     loanId: "",
     loanTitle: "",
     loanCode: "",
+    invoiceBank: "",
+    invoiceAccount: "",
   },
   interfix: [
     {
@@ -414,6 +440,8 @@ function resetForm() {
     projectId: "",
     projectName: "",
     loanId: "",
+    invoiceBank: "",
+    invoiceAccount: "",
   };
   form.interfix = [
     {
@@ -443,6 +471,8 @@ function setFormData(data) {
     loanId: data.loanId || "",
     loanTitle: data.loanTitle || "",
     loanCode: data.loanCode || "",
+    invoiceBank: data.invoiceBank || "",
+    invoiceAccount: data.invoiceAccount || "",
   };
 
   // 回显冲抵借支的 label（如果 loanId 有值但下拉选项未加载完成）
